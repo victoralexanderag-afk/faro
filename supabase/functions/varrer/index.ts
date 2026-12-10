@@ -178,12 +178,29 @@ async function places(chave: string, corpo: Record<string, unknown>, campos = CA
   return j;
 }
 
-export async function buscarMaps(chave: string, nicho: string, cidade: string, uf: string, raioKm: number, volume: number) {
-  const centro = await places(chave, { textQuery: `${cidade} ${uf} Brasil`, pageSize: 1 }, "places.location");
-  const loc = centro.places?.[0]?.location;
+const LIMITE_DIA = 28; // a cota do Google está em 30/dia; 28 deixa folga
+
+async function gastar(db: any) {
+  const { data, error } = await db.rpc("gastar_busca", { limite: LIMITE_DIA });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Limite diário de buscas do Google atingido. Amanhã tem mais.");
+}
+
+export async function buscarMaps(chave: string, db: any, nicho: string, cidade: string, uf: string, raioKm: number, volume: number) {
+  const chaveCentro = `${cidade.toLowerCase()}|${uf}`;
+  let loc: any = null;
+  const { data: c } = await db.from("centros").select("lat,lng").eq("chave", chaveCentro).maybeSingle();
+  if (c) loc = { latitude: c.lat, longitude: c.lng };
+  else {
+    await gastar(db);
+    const centro = await places(chave, { textQuery: `${cidade} ${uf} Brasil`, pageSize: 1 }, "places.location");
+    loc = centro.places?.[0]?.location || null;
+    if (loc) await db.from("centros").upsert({ chave: chaveCentro, lat: loc.latitude, lng: loc.longitude });
+  }
   const out: Record<string, any>[] = [];
   let token: string | undefined;
   for (let pg = 0; pg < 3 && out.length < volume; pg++) {
+    await gastar(db);
     const j = await places(chave, {
       textQuery: `${nicho} em ${cidade} ${uf}`, pageSize: 20, pageToken: token,
       ...(loc ? { locationBias: { circle: { center: loc, radius: Math.min(50000, raioKm * 1000) } } } : {}),
@@ -194,6 +211,11 @@ export async function buscarMaps(chave: string, nicho: string, cidade: string, u
     await new Promise((r) => setTimeout(r, 1200));
   }
   return out.slice(0, volume);
+}
+
+function codigo() {
+  const a = "abcdefghjkmnpqrstuvwxyz23456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => a[b % a.length]).join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -223,13 +245,55 @@ async function processar(db: any, v: any, entradas: any[], fonte: "maps" | "list
     const d = diagnosticar({ nome: emp.nome, telefone: emp.telefone, avaliacoes: emp.avaliacoes, nota: emp.nota_google ?? 0, nicho: v.nicho, categoria: emp.categoria }, fatos);
     const linha = { ...emp, org_id: v.org_id, varredura_id: v.id, nicho: v.nicho, cidade: v.cidade, uf: v.uf,
       auditoria: { ...(fatos || {}), provas: d.provas, em: new Date().toISOString() }, sinais: d.sinais, situacao: d.situacao, score: d.score };
-    const { error } = await db.from("leads").upsert(linha, { onConflict: "org_id,place_id" });
+    const { data: salvo, error } = await db.from("leads").upsert(linha, { onConflict: "org_id,place_id" }).select("id").single();
     if (error) console.error(error.message);
+    // empresa quente com problema de site ganha uma prévia pronta
+    if (salvo && d.score >= 70 && d.situacao !== "ok") {
+      await db.from("previas").upsert({ slug: codigo(), org_id: v.org_id, lead_id: salvo.id, dados: {
+        nome: emp.nome, categoria: emp.categoria, nicho: v.nicho, cidade: v.cidade, uf: v.uf, endereco: emp.endereco, telefone: emp.telefone,
+        nota: emp.nota_google, avaliacoes: emp.avaliacoes, maps_url: emp.maps_url, situacao: d.situacao } }, { onConflict: "lead_id", ignoreDuplicates: true });
+    }
     auditadas++; if (d.score >= 70) quentes++;
     if (auditadas % 3 === 0 || auditadas === entradas.length)
       await db.from("varreduras").update({ auditadas, quentes, etapa: `Auditando: ${auditadas} de ${entradas.length}` }).eq("id", v.id);
   });
   await db.from("varreduras").update({ status: "pronta", auditadas, quentes, etapa: "Pronta", concluido: new Date().toISOString() }).eq("id", v.id);
+}
+
+// Relógio: a cada chamada, roda UMA cidade de UMA busca automática que esteja no horário
+async function agendado(db: any, ficha: string) {
+  if (!ficha) return json({ erro: "sem ficha" }, 401);
+  const { data: ok } = await db.from("cron_fichas").delete().eq("ficha", ficha).gte("criado", new Date(Date.now() - 10 * 60000).toISOString()).select();
+  if (!ok?.length) return json({ erro: "ficha inválida" }, 401);
+  const chave = Deno.env.get("GOOGLE_MAPS_KEY") || "";
+  const agora = new Date(Date.now() - 3 * 3600000); // Brasília
+  const hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours();
+  const { data: lista } = await db.from("cacadas").select("*").eq("ativa", true).lte("hora", hora).order("criado");
+  const c = (lista || []).find((x: any) => x.dia_rodada !== hoje || x.feitas_hoje < Math.min(x.por_dia, x.cidades.length));
+  if (!c) return json({ nada: true });
+  const feitas = c.dia_rodada === hoje ? c.feitas_hoje : 0;
+  if (feitas >= Math.min(c.por_dia, c.cidades.length)) return json({ nada: true });
+  const alvo = c.cidades[c.indice % c.cidades.length];
+  const { data: v, error } = await db.from("varreduras").insert({ org_id: c.org_id, nicho: c.nicho, cidade: alvo.cidade, uf: alvo.uf || "",
+    raio_km: 20, volume: c.volume, status: "buscando", etapa: "Busca automática" }).select().single();
+  if (error) return json({ erro: error.message }, 500);
+  await db.from("cacadas").update({ dia_rodada: hoje, feitas_hoje: feitas + 1, indice: c.indice + 1, ultimo_status: `${alvo.cidade}: rodando` }).eq("id", c.id);
+  const status = `${alvo.cidade}: em andamento`;
+  const trabalho = (async () => {
+    let fim = `${alvo.cidade}/${alvo.uf || ""}: ok`;
+    try {
+      const entradas = await buscarMaps(chave, db, c.nicho, alvo.cidade, alvo.uf || "", 20, c.volume);
+      await processar(db, v, entradas, "maps");
+    } catch (e) {
+      fim = `${alvo.cidade}: ${String((e as Error).message || e).slice(0, 120)}`;
+      await db.from("varreduras").update({ status: "erro", erro: fim, etapa: "Deu erro" }).eq("id", v.id);
+      if (/Limite diário/.test(fim)) await db.from("cacadas").update({ feitas_hoje: 999, indice: c.indice }).eq("id", c.id);
+    }
+    await db.from("cacadas").update({ ultimo_status: fim }).eq("id", c.id);
+  })();
+  // @ts-ignore EdgeRuntime existe no Supabase
+  if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(trabalho); else await trabalho;
+  return json({ ok: true, status });
 }
 
 async function atender(req: Request): Promise<Response> {
@@ -239,6 +303,8 @@ async function atender(req: Request): Promise<Response> {
   let chaveServ = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   if (!chaveServ) { try { chaveServ = Object.values(JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"))[0] as string || ""; } catch { /* sem chave */ } }
   const db = createClient(url, chaveServ, { auth: { persistSession: false } });
+  const b0 = await req.clone().json().catch(() => ({}));
+  if (b0.modo === "agendado") return await agendado(db, b0.ficha);
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(token);
   if (!u?.user) return json({ erro: "Faça login de novo." }, 401);
@@ -269,7 +335,7 @@ async function atender(req: Request): Promise<Response> {
 
   const trabalho = (async () => {
     try {
-      const entradas = modo === "lista" ? urls : await buscarMaps(chave, nicho, cidade, uf, raio, volume);
+      const entradas = modo === "lista" ? urls : await buscarMaps(chave, db, nicho, cidade, uf, raio, volume);
       await processar(db, v, entradas, modo);
     } catch (e) {
       await db.from("varreduras").update({ status: "erro", erro: String((e as Error).message || e).slice(0, 300), etapa: "Deu erro" }).eq("id", v.id);

@@ -57,14 +57,30 @@
   }
 
   async function carregar() {
-    const [org, servicos, leads, varreduras, contatos] = await Promise.all([
+    const [org, servicos, leads, varreduras, contatos, cacadas, previas, uso] = await Promise.all([
       API.org(), API.servicos(), API.leads(), API.varreduras(), API.contatosHoje(),
+      API.cacadas().catch(() => []), API.previas().catch(() => []), API.usoHoje().catch(() => 0),
     ]);
-    Object.assign(E, { org, servicos, leads, varreduras, contatos });
+    Object.assign(E, { org, servicos, leads, varreduras, contatos, cacadas, uso, previas: Object.fromEntries(previas.map((x) => [x.lead_id, x])) });
   }
 
   const tempo = (l) => M.temperatura(l.score);
   const valor = (l) => M.valorEstimado(l, E.servicos);
+  // Endereço público da prévia (pasta p/ ao lado de app/)
+  const linkPrevia = (pv) => {
+    const base = location.href.split(/[?#]/)[0].replace(/app\/(index\.html)?$/, "");
+    return `${base}p/?s=${pv.slug}${API.demo ? "&demo" : ""}`;
+  };
+  // Mensagem do tom escolhido + o link da prévia, quando existe
+  function mensagemDe(l, tom, v) {
+    const t = M.mensagem(l, tom, v, ctxMsg()), pv = E.previas?.[l.id];
+    if (!pv) return t;
+    const linha = `Fiz uma prévia de como poderia ficar o site de vocês: ${linkPrevia(pv)}`;
+    const partes = t.split("\n\n");
+    if (partes.length < 2) return `${t}\n\n${linha}`;
+    partes.splice(partes.length - 1, 0, linha);
+    return partes.join("\n\n");
+  }
   const ctxMsg = () => ({ assinatura: E.org?.assinatura, agencia: /^minha agência$/i.test(E.org?.nome || "") ? "" : E.org?.nome, servicos: E.servicos });
 
   // -------------------------------------------------------------- login
@@ -276,7 +292,7 @@
     fecharGaveta();
     E.lead = l; E.aba = aba || "mensagem"; E.variante = 0;
     E.tom = (l.avaliacoes >= 50 && l.nota_google >= 4.4) ? "elogio" : "consultivo";
-    E.texto = M.mensagem(l, E.tom, 0, ctxMsg());
+    E.texto = mensagemDe(l, E.tom, 0);
     const veu = document.createElement("div"); veu.className = "veu"; veu.dataset.fechar = "";
     const g = document.createElement("aside"); g.className = "gaveta"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Raio-X de " + l.nome);
     document.body.append(veu, g);
@@ -316,6 +332,16 @@
     </footer>`;
   }
 
+  function blocoPrevia(l) {
+    const pv = E.previas?.[l.id];
+    if (pv) return `<div class="bloco previa"><h4>Prévia do site</h4>
+      <p>${pv.vistas ? `Aberta ${pv.vistas} ${pv.vistas === 1 ? "vez" : "vezes"}${pv.vista_em ? `, a última em ${new Date(pv.vista_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}.` : "Ainda não foi aberta. O link já está na mensagem."}</p>
+      <a class="btn peq" href="${esc(linkPrevia(pv))}" target="_blank" rel="noopener">Ver a prévia</a></div>`;
+    if (l.situacao === "ok") return "";
+    return `<div class="bloco previa"><h4>Prévia do site</h4><p>Uma página de exemplo com o nome, a nota e o endereço da empresa. O link entra na mensagem.</p>
+      <button class="btn peq" data-gerar-previa>Gerar prévia</button></div>`;
+  }
+
   function corpoAba(l) {
     const a = l.auditoria || {};
     if (E.aba === "mensagem") {
@@ -326,6 +352,7 @@
         <label class="campo"><span>Mensagem (pode editar)</span><textarea class="ent" id="texto" rows="11">${esc(E.texto)}</textarea></label>
         ${!l.telefone ? `<p class="dica">Essa empresa não tem telefone no Google. Tente pelo Instagram ou pelo site.</p>`
           : !M.ehCelular(l.telefone) ? `<p class="dica">O número ${esc(l.telefone)} parece fixo. Pode não ter WhatsApp, mas vale tentar ou ligar.</p>` : ""}
+        ${blocoPrevia(l)}
         ${!E.org?.assinatura ? `<p class="dica">Dica: em Ajustes, coloque seu nome e o da agência pra mensagem já sair assinada.</p>` : ""}`;
     }
     if (E.aba === "diagnostico") {
@@ -380,9 +407,16 @@
     $$("[data-aba]", g).forEach((b) => b.onclick = () => { E.aba = b.dataset.aba; desenharGaveta(); });
     if (E.aba === "mensagem") {
       const linkZap = () => { const a = $("[data-enviar]", g); if (a) a.href = M.linkWhats(l.telefone, E.texto); };
+      const gp = $("[data-gerar-previa]", g);
+      if (gp) gp.onclick = async () => {
+        gp.disabled = true;
+        const pv = await tenta(() => API.criarPrevia(l.id, window.dadosPrevia(l)));
+        if (!pv) { gp.disabled = false; return; }
+        E.previas[l.id] = pv; E.texto = mensagemDe(l, E.tom, E.variante); desenharGaveta(); toast("Prévia pronta. O link já está na mensagem.");
+      };
       $("#texto").oninput = (e) => { E.texto = e.target.value; linkZap(); };
-      $$("[data-tom]", g).forEach((b) => b.onclick = () => { E.tom = b.dataset.tom; E.variante = 0; E.texto = M.mensagem(l, E.tom, 0, ctxMsg()); desenharGaveta(); });
-      $("[data-outra]", g).onclick = () => { E.variante++; E.texto = M.mensagem(l, E.tom, E.variante, ctxMsg()); $("#texto").value = E.texto; linkZap(); };
+      $$("[data-tom]", g).forEach((b) => b.onclick = () => { E.tom = b.dataset.tom; E.variante = 0; E.texto = mensagemDe(l, E.tom, 0); desenharGaveta(); });
+      $("[data-outra]", g).onclick = () => { E.variante++; E.texto = mensagemDe(l, E.tom, E.variante); $("#texto").value = E.texto; linkZap(); };
       $("[data-copiar]", g).onclick = () => copiar(E.texto);
       const env = $("[data-enviar]", g);
       if (env) env.onclick = () => { setTimeout(() => marcarContato(l, E.texto), 0); };
@@ -526,18 +560,116 @@
   }
 
   // ---------------------------------------------------------- varreduras
+  const CAPITAIS = [["Rio Branco","AC"],["Maceió","AL"],["Macapá","AP"],["Manaus","AM"],["Salvador","BA"],["Fortaleza","CE"],["Brasília","DF"],
+    ["Vitória","ES"],["Goiânia","GO"],["São Luís","MA"],["Cuiabá","MT"],["Campo Grande","MS"],["Belo Horizonte","MG"],["Belém","PA"],["João Pessoa","PB"],
+    ["Curitiba","PR"],["Recife","PE"],["Teresina","PI"],["Rio de Janeiro","RJ"],["Natal","RN"],["Porto Alegre","RS"],["Porto Velho","RO"],["Boa Vista","RR"],
+    ["Florianópolis","SC"],["São Paulo","SP"],["Aracaju","SE"],["Palmas","TO"]].map(([cidade, uf]) => ({ cidade, uf }));
+  const LIMITE_DIA = 28;
+  const buscasPorCidade = (vol) => Math.ceil(vol / 20);
+
   function telaVarreduras(p) {
     const st = { fila: "Na fila", buscando: "Buscando…", auditando: "Auditando…", pronta: "Pronta", erro: "Deu erro" };
-    p.innerHTML = `<header class="topo"><div><h1>Varreduras</h1><p>Cada busca que você fez e o que ela trouxe.</p></div>
-      <div class="acoes"><button class="btn prin" data-acao="varrer">${I.mais} Nova varredura</button></div></header>
+    const custo = E.cacadas.filter((c) => c.ativa).reduce((t, c) => t + Math.min(c.por_dia, c.cidades.length) * buscasPorCidade(c.volume), 0);
+    p.innerHTML = `<header class="topo"><div><h1>Varreduras</h1><p>As buscas que rodam sozinhas e cada busca que já foi feita.</p></div>
+      <div class="acoes"><button class="btn" data-nova-cacada>${I.mais} Busca automática</button><button class="btn prin" data-acao="varrer">${I.mais} Nova varredura</button></div></header>
+      <section class="cacadas">
+        <header><h2>Buscas automáticas</h2>
+          <p>${API.demo ? "Na demonstração elas ficam salvas, mas não rodam." : `Rodam sozinhas todo dia, uma cidade a cada 4 minutos. Uso do Google hoje: <b>${E.uso}</b> de ${LIMITE_DIA} buscas grátis.`}</p></header>
+        ${E.cacadas.length ? `<div class="vars">${E.cacadas.map((c) => {
+          const n = c.cidades.length, dia = Math.min(c.por_dia, n), volta = Math.ceil(n / dia);
+          return `<article class="var cacada${c.ativa ? "" : " pausada"}">
+            <div class="ico">${I.gira}</div>
+            <div><h3>${esc(c.nicho)} · ${n === 27 ? "27 capitais" : n === 1 ? esc(c.cidades[0].cidade) + "/" + esc(c.cidades[0].uf) : n + " cidades"}</h3>
+              <p>${c.ativa ? `${dia} ${dia === 1 ? "cidade" : "cidades"} por dia a partir das ${c.hora}h, ${c.volume} empresas em cada${n > 1 ? `. Dá a volta em ${volta} ${volta === 1 ? "dia" : "dias"}` : ""}.` : "Pausada."}
+              ${c.ultimo_status ? `<br>Última: ${esc(c.ultimo_status)}` : ""}</p></div>
+            <div class="nums"><div><b>${(c.indice % n) + 1}/${n}</b><span>Próxima</span></div>
+              <div><button class="btn peq" data-pausar="${c.id}">${c.ativa ? "Pausar" : "Retomar"}</button></div>
+              <div><button class="btn peq fantasma" data-apagar-cacada="${c.id}" aria-label="Apagar busca automática">${I.x}</button></div></div></article>`;
+        }).join("")}</div>
+        ${custo > LIMITE_DIA ? `<p class="dica">Essas buscas pedem ${custo} consultas por dia e o limite grátis é ${LIMITE_DIA}. As que passarem do limite ficam pro dia seguinte.</p>` : ""}`
+        : `<div class="painel vazio-cacada"><p>Ex.: escritórios de advocacia nas 27 capitais, 9 por dia. Todo dia você acorda com leads novos e prévias prontas pros quentes.</p>
+            <button class="btn prin" data-nova-cacada>${I.mais} Criar a primeira</button></div>`}
+      </section>
+      <section class="cacadas"><header><h2>Histórico</h2></header>
       ${E.varreduras.length ? `<div class="vars">${E.varreduras.map((v) => `<article class="var">
         <div class="ico">${v.cidade === "—" ? I.lista : I.varreduras}</div>
         <div><h3>${esc(v.nicho)}${v.cidade !== "—" ? ` · ${esc(v.cidade)}${v.uf ? "/" + esc(v.uf) : ""}` : ""}</h3>
           <p>${new Date(v.criado).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · ${st[v.status] || v.status}${v.status === "erro" && v.erro ? ": " + esc(v.erro) : ""}</p></div>
         <div class="nums"><div><b>${v.total}</b><span>Empresas</span></div><div class="q"><b>${v.quentes}</b><span>Quentes</span></div>
-          <div><button class="btn peq" data-ver-var="${v.id}">Ver leads</button></div></div></article>`).join("")}</div>` : vazioLeads()}`;
+          <div><button class="btn peq" data-ver-var="${v.id}">Ver leads</button></div></div></article>`).join("")}</div>` : `<p class="dica">Nenhuma varredura ainda. As buscas automáticas aparecem aqui assim que rodarem.</p>`}</section>`;
     ligarVazio();
     $$("[data-ver-var]", p).forEach((b) => b.onclick = () => { E.f = { ...E.f, varredura: b.dataset.verVar, sit: "todos", etapa: "todas" }; location.hash = "#leads"; });
+    $$("[data-nova-cacada]", p).forEach((b) => b.onclick = abrirCacada);
+    $$("[data-pausar]", p).forEach((b) => b.onclick = async () => {
+      const c = E.cacadas.find((x) => x.id === b.dataset.pausar);
+      const n = await tenta(() => API.salvarCacada({ id: c.id, ativa: !c.ativa })); if (!n) return;
+      Object.assign(c, n); toast(c.ativa ? "Busca retomada." : "Busca pausada."); telaVarreduras(p);
+    });
+    $$("[data-apagar-cacada]", p).forEach((b) => b.onclick = async () => {
+      const c = E.cacadas.find((x) => x.id === b.dataset.apagarCacada);
+      if (b.dataset.certeza !== "1") { b.dataset.certeza = "1"; b.textContent = "Apagar?"; return; }
+      await tenta(() => API.apagarCacada(c.id)); E.cacadas = E.cacadas.filter((x) => x !== c); toast("Busca automática apagada."); telaVarreduras(p);
+    });
+  }
+
+  function abrirCacada() {
+    fecharModal();
+    const m = document.createElement("div");
+    m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Nova busca automática");
+    m.innerHTML = `<div class="veu" data-fechar-modal></div><div class="caixa" id="caixa"></div>`;
+    document.body.appendChild(m); document.body.style.overflow = "hidden";
+    const F = { onde: "capitais", volume: 40, por_dia: 9 };
+    const c = $("#caixa");
+    const desenhar = () => {
+      const n = F.onde === "capitais" ? 27 : 1, dia = Math.min(F.por_dia, n), q = dia * buscasPorCidade(F.volume);
+      c.innerHTML = `
+      <div class="cab"><div><h2>Busca automática</h2><p>O Zeus repete essa busca todo dia, sozinho, e gera prévia pros leads quentes.</p></div>
+        <button class="fecha" data-fechar-modal aria-label="Fechar">${I.x}</button></div>
+      <form id="fCacada" novalidate>
+        <label class="campo"><span>Nicho</span><input class="ent" name="nicho" list="nichosLista" value="${esc(F.nicho || "Escritório de advocacia")}" required>
+          <datalist id="nichosLista">${NICHOS.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label>
+        <div class="modo" role="group" aria-label="Onde buscar">
+          <button type="button" data-onde="capitais" aria-pressed="${F.onde === "capitais"}"><b>As 27 capitais</b><span>Uma volta pelo Brasil, cidade por cidade</span></button>
+          <button type="button" data-onde="uma" aria-pressed="${F.onde === "uma"}"><b>Uma cidade</b><span>Repete todo dia, só traz quem é novo</span></button>
+        </div>
+        ${F.onde === "uma" ? `<div class="linha3">
+          <label class="campo"><span>Cidade</span><input class="ent" name="cidade" value="${esc(F.cidade || "Macapá")}"></label>
+          <label class="campo"><span>UF</span><select class="ent" name="uf">${UFS.map((u) => `<option ${u === (F.uf || "AP") ? "selected" : ""}>${u}</option>`).join("")}</select></label></div>` : ""}
+        <div class="duas">
+          <div class="campo"><span>Empresas por cidade</span><div class="chips">${[20, 40].map((x) => `<button type="button" class="chip" data-vol="${x}" aria-pressed="${F.volume === x}">${x}</button>`).join("")}</div></div>
+          ${F.onde === "capitais" ? `<div class="campo"><span>Cidades por dia</span><div class="chips">${[3, 6, 9].map((x) => `<button type="button" class="chip" data-dia="${x}" aria-pressed="${F.por_dia === x}">${x}</button>`).join("")}</div></div>` : ""}
+        </div>
+        <label class="campo"><span>Começa a partir de</span><select class="ent" name="hora">${[5, 6, 7, 8, 9, 12, 14].map((h) => `<option value="${h}" ${h === (F.hora ?? 5) ? "selected" : ""}>${h}h</option>`).join("")}</select></label>
+        <p class="dica">Usa ${q} das ${LIMITE_DIA} buscas grátis por dia${n > 1 ? ` e passa pelas 27 capitais a cada ${Math.ceil(27 / dia)} dias` : ""}.</p>
+        <p class="erro" id="erroCacada" aria-live="polite"></p>
+        <button class="btn prin" type="submit" style="min-height:52px;font-size:16px">Ligar busca automática</button>
+      </form>`;
+      const f = $("#fCacada");
+      const guarda = () => { F.nicho = f.nicho.value; if (f.cidade) { F.cidade = f.cidade.value; F.uf = f.uf.value; } F.hora = +f.hora.value; };
+      $$("[data-onde]", c).forEach((b) => b.onclick = () => { guarda(); F.onde = b.dataset.onde; desenhar(); });
+      $$("[data-vol]", c).forEach((b) => b.onclick = () => { guarda(); F.volume = +b.dataset.vol; desenhar(); });
+      $$("[data-dia]", c).forEach((b) => b.onclick = () => { guarda(); F.por_dia = +b.dataset.dia; desenhar(); });
+      f.onsubmit = async (e) => {
+        e.preventDefault(); guarda();
+        const nicho = F.nicho.trim(), err = $("#erroCacada");
+        if (!nicho) { err.textContent = "Diga o nicho."; return; }
+        let cidades = CAPITAIS;
+        if (F.onde === "uma") {
+          if (!F.cidade?.trim()) { err.textContent = "Diga a cidade."; return; }
+          cidades = [{ cidade: F.cidade.trim(), uf: F.uf }];
+        } else {
+          // começa pela capital mais perto de casa
+          const i = CAPITAIS.findIndex((x) => x.uf === (ultimo.uf || "AP"));
+          cidades = [...CAPITAIS.slice(Math.max(0, i)), ...CAPITAIS.slice(0, Math.max(0, i))];
+        }
+        f.querySelector("[type=submit]").disabled = true;
+        const nova = await tenta(() => API.salvarCacada({ nicho, cidades, volume: F.volume, por_dia: F.onde === "uma" ? 1 : F.por_dia, hora: F.hora, ativa: true }));
+        if (!nova) { f.querySelector("[type=submit]").disabled = false; return; }
+        E.cacadas.push(nova); fecharModal(); toast("Busca automática ligada."); if (rotaAtual() === "varreduras") moldura(); else location.hash = "#varreduras";
+      };
+    };
+    desenhar();
+    setTimeout(() => $("#fCacada [name=nicho]")?.select(), 50);
   }
 
   // ------------------------------------------------------------- ajustes
@@ -545,11 +677,12 @@
     const o = E.org || {};
     p.innerHTML = `<header class="topo"><div><h1>Ajustes</h1><p>Quem assina as mensagens, a meta do dia e o que você vende.</p></div></header>
       <div class="ajustes">
-        <section class="secao"><header><h2>Sua agência</h2><p>Usado para assinar as mensagens: "Aqui é o Victor, da …".</p></header>
+        <section class="secao"><header><h2>Sua agência</h2><p>Usado para assinar as mensagens: "Aqui é o Victor, da …". O WhatsApp aparece no rodapé das prévias.</p></header>
           <form class="painel" id="fOrg">
-            <div class="tres">
+            <div class="quatro">
               <label class="campo"><span>Nome da agência</span><input class="ent" name="nome" value="${esc(o.nome)}" maxlength="60"></label>
               <label class="campo"><span>Quem assina</span><input class="ent" name="assinatura" value="${esc(o.assinatura)}" placeholder="o Victor" maxlength="40"></label>
+              <label class="campo"><span>Seu WhatsApp</span><input class="ent" name="whatsapp" value="${esc(o.whatsapp || "")}" placeholder="(96) 99999-0000" maxlength="20" inputmode="tel"></label>
               <label class="campo"><span>Meta diária</span><input class="ent" name="meta_diaria" type="number" min="1" max="100" value="${o.meta_diaria || 5}"></label>
             </div>
             <div><button class="btn prin" type="submit">Salvar</button></div>
@@ -568,7 +701,7 @@
     $("#fOrg").onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const pch = { nome: String(fd.get("nome")).trim() || "Minha agência", assinatura: String(fd.get("assinatura")).trim(), meta_diaria: Math.max(1, Math.min(100, +fd.get("meta_diaria") || 5)) };
+      const pch = { nome: String(fd.get("nome")).trim() || "Minha agência", assinatura: String(fd.get("assinatura")).trim(), whatsapp: String(fd.get("whatsapp") || "").replace(/[^\d()+\s-]/g, "").trim(), meta_diaria: Math.max(1, Math.min(100, +fd.get("meta_diaria") || 5)) };
       await tenta(() => API.salvarOrg(o.id, pch)); Object.assign(E.org, pch); toast("Salvo."); moldura();
     };
     desenharServicos();

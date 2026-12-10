@@ -28,6 +28,15 @@
                   : ok(await sb.from("servicos").insert(p).select().single());
       },
       async apagarServico(id) { ok(await sb.from("servicos").delete().eq("id", id)); },
+      async cacadas() { return ok(await sb.from("cacadas").select("*").order("criado")); },
+      async salvarCacada(c) {
+        const { id, org_id, criado, ...p } = c;
+        return id ? ok(await sb.from("cacadas").update(p).eq("id", id).select().single()) : ok(await sb.from("cacadas").insert(p).select().single());
+      },
+      async apagarCacada(id) { ok(await sb.from("cacadas").delete().eq("id", id)); },
+      async usoHoje() { return ok(await sb.rpc("uso_hoje")); },
+      async previas() { return ok(await sb.from("previas").select("slug,lead_id,vistas,vista_em").limit(5000)); },
+      async criarPrevia(lead_id, dados) { return ok(await sb.from("previas").insert({ slug: codigoPrevia(), lead_id, dados }).select("slug,lead_id,vistas,vista_em").single()); },
       async varreduras() { return ok(await sb.from("varreduras").select("*").order("criado", { ascending: false }).limit(100)); },
       async varredura(id) { return ok(await sb.from("varreduras").select("*").eq("id", id).single()); },
       async varrer(params) {
@@ -41,6 +50,18 @@
         return data.varredura;
       },
     };
+  }
+
+  // O que vai pra página de prévia: só dado público que veio do Google
+  function dadosPrevia(l) {
+    return { nome: l.nome, categoria: l.categoria || "", nicho: l.nicho || "", cidade: l.cidade || "", uf: l.uf || "", endereco: l.endereco || "",
+      telefone: l.telefone || "", nota: l.nota_google ?? null, avaliacoes: l.avaliacoes || 0, maps_url: l.maps_url || "", situacao: l.situacao };
+  }
+  window.dadosPrevia = dadosPrevia;
+
+  function codigoPrevia() {
+    const a = "abcdefghjkmnpqrstuvwxyz23456789";
+    return Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => a[b % a.length]).join("");
   }
 
   function traduz(m) {
@@ -65,10 +86,11 @@
         sessao: null,
         org: { id: "org-demo", nome: "Minha agência", meta_diaria: 5, assinatura: "o Victor" },
         servicos: SERVICOS_PADRAO.map((s, i) => ({ ...s, id: uid(), ativo: true, ordem: i + 1 })),
-        leads: [], varreduras: [], eventos: [],
+        leads: [], varreduras: [], eventos: [], cacadas: [], previas: [],
       };
     }
     if (!db) db = novo();
+    db.cacadas = db.cacadas || []; db.previas = db.previas || [];
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
     return {
@@ -94,6 +116,15 @@
         const x = { ...s, id: uid(), ordem: db.servicos.length + 1 }; db.servicos.push(x); grava(); return x;
       },
       async apagarServico(id) { db.servicos = db.servicos.filter((s) => s.id !== id); grava(); },
+      async cacadas() { return db.cacadas.map((c) => ({ ...c })); },
+      async salvarCacada(c) {
+        if (c.id) { const x = db.cacadas.find((y) => y.id === c.id); Object.assign(x, c); grava(); return { ...x }; }
+        const x = { indice: 0, feitas_hoje: 0, ultimo_status: "", ativa: true, ...c, id: uid(), criado: agora() }; db.cacadas.push(x); grava(); return { ...x };
+      },
+      async apagarCacada(id) { db.cacadas = db.cacadas.filter((c) => c.id !== id); grava(); },
+      async usoHoje() { return 0; },
+      async previas() { return db.previas.map(({ dados, ...r }) => r); },
+      async criarPrevia(lead_id, dados) { const x = { slug: codigoPrevia(), lead_id, dados, vistas: 0, criado: agora() }; db.previas.push(x); grava(); const { dados: _, ...r } = x; return r; },
       async varreduras() { return [...db.varreduras].reverse(); },
       async varredura(id) { return db.varreduras.find((v) => v.id === id); },
       async varrer(p) {
@@ -115,6 +146,9 @@
             const i = db.leads.findIndex((l) => l.place_id === lead.place_id);
             if (i >= 0) db.leads[i] = { ...db.leads[i], ...lead, id: db.leads[i].id, etapa: db.leads[i].etapa, notas: db.leads[i].notas };
             else db.leads.push(lead);
+            const salvo = i >= 0 ? db.leads[i] : lead;
+            if (d.score >= 70 && d.situacao !== "ok" && !db.previas.some((x) => x.lead_id === salvo.id))
+              db.previas.push({ slug: codigoPrevia(), lead_id: salvo.id, vistas: 0, criado: agora(), dados: dadosPrevia(salvo) });
             v.auditadas++; if (d.score >= 70) v.quentes++;
             v.etapa = `Auditando: ${v.auditadas} de ${v.total}`; grava();
           }
