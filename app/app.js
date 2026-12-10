@@ -181,6 +181,12 @@
   }
 
   // ------------------------------------------------------- oportunidades
+  const viuPrevia = (l) => (E.previas?.[l.id]?.vistas || 0) > 0;
+  const seloPrevia = (l) => {
+    const pv = E.previas?.[l.id]; if (!pv) return "";
+    return pv.vistas ? `<span class="selo viu">Abriu a prévia${pv.vistas > 1 ? ` ${pv.vistas}x` : ""}</span>` : `<span class="selo">Prévia pronta</span>`;
+  };
+
   function filtrarLeads() {
     const f = E.f, q = f.busca.trim().toLowerCase();
     let l = E.leads.filter((x) => {
@@ -188,6 +194,7 @@
       if (f.etapa === "ativas" && (x.etapa === "ganha" || x.etapa === "perdida")) return false;
       if (f.etapa !== "ativas" && f.etapa !== "todas" && x.etapa !== f.etapa) return false;
       if (f.sit === "quentes" && x.score < 70) return false;
+      if (f.sit === "viram" && !viuPrevia(x)) return false;
       if (f.sit === "sem_site" && !["sem_site", "so_rede"].includes(x.situacao)) return false;
       if (["fora_do_ar", "refazer", "ok"].includes(f.sit) && x.situacao !== f.sit) return false;
       if (q && !`${x.nome} ${x.categoria} ${x.endereco} ${x.telefone}`.toLowerCase().includes(q)) return false;
@@ -207,7 +214,7 @@
     const conta = (fn) => E.leads.filter(fn).length;
     const pipeline = ativos.reduce((a, l) => a + valor(l), 0);
     const chips = [
-      ["todos", "Todos", E.leads.length], ["quentes", "Quentes", conta((l) => l.score >= 70)],
+      ["todos", "Todos", E.leads.length], ["quentes", "Quentes", conta((l) => l.score >= 70)], ...(conta(viuPrevia) ? [["viram", "Abriram a prévia", conta(viuPrevia)]] : []),
       ["sem_site", "Sem site", conta((l) => ["sem_site", "so_rede"].includes(l.situacao))], ["fora_do_ar", "Fora do ar", conta((l) => l.situacao === "fora_do_ar")],
       ["refazer", "Pra refazer", conta((l) => l.situacao === "refazer")], ["ok", "Site ok", conta((l) => l.situacao === "ok")],
     ];
@@ -276,7 +283,7 @@
     return `<article class="card t-${t}">
       ${volt(l.score)}
       <div class="nome"><h3>${esc(l.nome)}</h3><p class="sub">${esc(l.categoria || l.nicho || "")}${l.avaliacoes ? `, ${nota(l.nota_google)}★ em ${l.avaliacoes} avaliações` : ""}</p>
-        <div class="selos">${seloSituacao(l)}${l.etapa !== "nova" ? `<span class="selo etapa">${ETAPA_NOME[l.etapa]}</span>` : ""}${!l.telefone ? `<span class="selo">Sem telefone</span>` : M.ehCelular(l.telefone) ? "" : `<span class="selo">Telefone fixo</span>`}</div></div>
+        <div class="selos">${seloSituacao(l)}${seloPrevia(l)}${l.etapa !== "nova" ? `<span class="selo etapa">${ETAPA_NOME[l.etapa]}</span>` : ""}${!l.telefone ? `<span class="selo">Sem telefone</span>` : M.ehCelular(l.telefone) ? "" : `<span class="selo">Telefone fixo</span>`}</div></div>
       <ul class="provas">${provas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <div class="encaixe">${fit && fit.pct >= 50 ? `<span>Ofereça <b>${esc(fit.servico.nome)}</b></span><span class="valor">${v ? reais(v) : ""}</span>` : `<span>Sem oferta clara</span>`}</div>
       <div class="acoes">
@@ -315,7 +322,7 @@
         <div style="min-width:0">
           <h2>${esc(l.nome)}</h2>
           <p class="sub">${esc(l.endereco || l.site || "")}</p>
-          <div class="links">${seloSituacao(l)}${l.avaliacoes ? `<span class="selo">${nota(l.nota_google)}★ · ${l.avaliacoes} avaliações</span>` : ""}<span class="selo etapa">${ETAPA_NOME[l.etapa]}</span></div>
+          <div class="links">${seloSituacao(l)}${seloPrevia(l)}${l.avaliacoes ? `<span class="selo">${nota(l.nota_google)}★ · ${l.avaliacoes} avaliações</span>` : ""}<span class="selo etapa">${ETAPA_NOME[l.etapa]}</span></div>
         </div>
         <button class="fecha" data-fechar aria-label="Fechar">${I.x}</button>
       </header>
@@ -473,7 +480,20 @@
   function proximoDaRotina() {
     const hoje = new Date().toDateString();
     return E.leads.filter((l) => l.etapa === "nova" && l.telefone && !(l.pulado_em && new Date(l.pulado_em).toDateString() === hoje))
-      .sort((a, b) => (M.ehCelular(b.telefone) - M.ehCelular(a.telefone)) || (b.score - a.score))[0];
+      .sort((a, b) => (M.ehCelular(b.telefone) - M.ehCelular(a.telefone)) || (!!E.previas?.[b.id] - !!E.previas?.[a.id]) || (b.score - a.score))[0];
+  }
+
+  // Contatados que abriram a prévia depois da mensagem e ainda não avançaram
+  function retornos() {
+    return E.leads.filter((l) => {
+      const pv = E.previas?.[l.id];
+      return pv?.vista_em && l.etapa === "contatada" && (!l.contatado_em || new Date(pv.vista_em) > new Date(l.contatado_em));
+    }).sort((a, b) => new Date(E.previas[b.id].vista_em) - new Date(E.previas[a.id].vista_em));
+  }
+  function quando(t) {
+    if (!t) return "";
+    const m = Math.round((Date.now() - new Date(t)) / 60000);
+    return m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   }
 
   function telaRotina(p) {
@@ -485,6 +505,9 @@
         <section id="rotCard"></section>
         <aside class="rot-lado">
           <div class="meta-grande"><p class="sub">Contatos hoje</p><b>${E.contatos}<small>/${meta}</small></b>${pilhaMeta(E.contatos, meta)}</div>
+          ${retornos().length ? `<div class="painel retornos"><p class="sub">Abriram a prévia depois da sua mensagem</p>
+            <ul>${retornos().slice(0, 6).map((x) => `<li><button class="link" data-raio="${x.id}">${esc(x.nome)}</button><span>${quando(E.previas[x.id].vista_em)}</span></li>`).join("")}</ul>
+            <p class="sub" style="font-size:13px">Interesse quente: chame de novo enquanto a prévia está fresca.</p></div>` : ""}
           <div class="painel"><p class="sub">Na fila com telefone</p><b class="num" style="font-size:28px">${restantes}</b>
             <p class="sub" style="font-size:13px">A fila começa pelos celulares de nota mais alta.</p></div>
         </aside>
@@ -501,11 +524,11 @@
       return;
     }
     const t = tempo(l);
-    E.rotTexto = M.mensagem(l, E.rotTom, E.rotVar, ctxMsg());
+    E.rotTexto = mensagemDe(l, E.rotTom, E.rotVar);
     c.innerHTML = `<article class="rot-card">
       <div class="card-topo">${volt(l.score, "grande")}
         <div><h2>${esc(l.nome)}</h2><p class="sub">${esc(l.categoria || l.nicho)}${l.avaliacoes ? ` · ${nota(l.nota_google)}★ (${l.avaliacoes})` : ""} · ${esc(l.telefone)}</p>
-        <div class="selos" style="margin-top:8px">${seloSituacao(l)}</div></div></div>
+        <div class="selos" style="margin-top:8px">${seloSituacao(l)}${seloPrevia(l)}</div></div></div>
       <ul class="provas">${(l.auditoria?.provas || []).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <div class="tons">${M.TONS.map((k) => `<button class="chip" data-rtom="${k}" aria-pressed="${E.rotTom === k}">${M.ROTULO_TOM[k]}</button>`).join("")}<button class="chip" data-routra>${I.gira} Outra</button></div>
       <textarea class="ent" id="rotTexto" rows="9" aria-label="Mensagem">${esc(E.rotTexto)}</textarea>
@@ -517,7 +540,7 @@
     const linkRot = () => { $("[data-rot-enviar]", c).href = M.linkWhats(l.telefone, E.rotTexto); };
     $("#rotTexto").oninput = (e) => { E.rotTexto = e.target.value; linkRot(); };
     $$("[data-rtom]", c).forEach((b) => b.onclick = () => { E.rotTom = b.dataset.rtom; E.rotVar = 0; telaRotina(p); });
-    $("[data-routra]", c).onclick = () => { E.rotVar++; E.rotTexto = M.mensagem(l, E.rotTom, E.rotVar, ctxMsg()); $("#rotTexto").value = E.rotTexto; linkRot(); };
+    $("[data-routra]", c).onclick = () => { E.rotVar++; E.rotTexto = mensagemDe(l, E.rotTom, E.rotVar); $("#rotTexto").value = E.rotTexto; linkRot(); };
     $("[data-rot-enviar]", c).onclick = () => { setTimeout(async () => { await marcarContato(l, E.rotTexto); E.rotVar = 0; moldura(); }, 0); };
     $("[data-rot-pular]", c).onclick = async () => {
       Object.assign(l, await tenta(() => API.salvarLead(l.id, { pulado_em: new Date().toISOString() })));

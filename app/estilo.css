@@ -477,3 +477,10 @@ select.ent option{background:var(--painel)}
 @keyframes girar{to{transform:rotate(360deg)}}
 @media (max-width:760px){.quatro{grid-template-columns:1fr}.var.cacada{grid-template-columns:auto 1fr}.var.cacada .nums{grid-column:1/-1;justify-content:flex-start;text-align:left}}
 @media (prefers-reduced-motion:reduce){.var.cacada .ico{animation:none}}
+.selo.viu{background:rgba(255,122,26,.14);color:#ffb070;border-color:rgba(255,122,26,.4)}
+.retornos{border-color:rgba(255,122,26,.35)}
+.retornos ul{list-style:none;padding:0;display:grid;gap:6px;margin:8px 0}
+.retornos li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.retornos li span{color:var(--apagado);white-space:nowrap}
+button.link{background:none;border:0;color:var(--texto);font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,122,26,.5);text-underline-offset:3px;padding:0}
+@media (max-width:980px){.rot-lado .retornos{grid-column:1/-1;order:-1}}
