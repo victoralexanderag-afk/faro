@@ -57,22 +57,25 @@
       const dt = Math.min(64, t - (ultimo || t)); ultimo = t;
       // céu
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#0d1030"); g.addColorStop(0.42, "#232a57"); g.addColorStop(0.43, "#151a36"); g.addColorStop(1, "#0b0e22");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (opc.soCeu) { g.addColorStop(0, "rgba(5,6,15,0)"); g.addColorStop(1, "rgba(5,6,15,0)"); }
+      else { const h = opc.horizonte || 0.42; g.addColorStop(0, "#03040b"); g.addColorStop(h - 0.01, "#121a3d"); g.addColorStop(h, "#0a0f26"); g.addColorStop(1, "#05060f"); }
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       // nuvens
       for (const n of nuvens) {
         n.x = (n.x + n.v * dt + 1.4) % 1.4 - 0.2;
         const rg = ctx.createRadialGradient(n.x * W, n.y * H, 0, n.x * W, n.y * H, n.r * W);
-        rg.addColorStop(0, `rgba(120,130,200,${0.16 + flash * 0.5})`); rg.addColorStop(1, "rgba(120,130,200,0)");
+        rg.addColorStop(0, `rgba(110,140,210,${(opc.soCeu ? 0.05 : 0.12) + flash * 0.5})`); rg.addColorStop(1, "rgba(110,140,210,0)");
         ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
       }
       // cidade: grade em perspectiva
+      if (!opc.soCeu) {
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(150,160,255,${0.12 + flash * 0.4})`;
+      ctx.strokeStyle = `rgba(143,211,255,${0.09 + flash * 0.4})`;
       ctx.beginPath();
       for (let i = 0; i <= 14; i++) { const a = chao(i / 14, 0), b = chao(i / 14, 1); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
       for (let j = 0; j <= 10; j++) { const a = chao(0, j / 10), b = chao(1, j / 10); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
       ctx.stroke();
+      }
       // alvos já atingidos (rótulos só onde cabem, sem encavalar)
       const caixas = [];
       for (const a of alvos) {
@@ -82,7 +85,7 @@
         ctx.fillStyle = a.cor; ctx.globalAlpha = 0.18 + pulso * 0.15;
         ctx.beginPath(); ctx.arc(p.x, p.y, r * 3.2, 0, 7); ctx.fill();
         ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
-        if (a.nome && a.forca >= 2) {
+        if (a.nome && a.forca >= 2 && !opc.semRotulos) {
           ctx.font = "600 12px IS, system-ui, sans-serif";
           const txt = a.nome.slice(0, 34), w = ctx.measureText(txt).width, bx = p.x + r + 6, by = p.y - 9;
           const livre = bx + w < W - 8 && !caixas.some((c) => bx < c[0] + c[2] + 6 && bx + w + 6 > c[0] && by < c[1] + 20 && by + 20 > c[1]);
@@ -95,24 +98,24 @@
         const r = raios[i]; r.vida -= dt / 420;
         if (r.vida <= 0) { raios.splice(i, 1); continue; }
         const a = Math.max(0, r.vida);
-        ctx.shadowColor = "#b9b2ff"; ctx.shadowBlur = 18;
-        desenharLinha(r.tronco, 6 * a, `rgba(140,130,255,${0.35 * a})`);
+        ctx.shadowColor = "#8fd3ff"; ctx.shadowBlur = 20;
+        desenharLinha(r.tronco, 6 * a, `rgba(143,211,255,${0.35 * a})`);
         ctx.shadowBlur = 0;
         desenharLinha(r.tronco, 2.2 * a + 0.5, `rgba(255,250,225,${a})`);
-        for (const gl of r.galhos) desenharLinha(gl, 1 * a, `rgba(220,215,255,${0.7 * a})`);
+        for (const gl of r.galhos) desenharLinha(gl, 1 * a, `rgba(210,235,255,${0.7 * a})`);
       }
       // clarão
-      if (flash > 0) { ctx.fillStyle = `rgba(230,228,255,${flash * 0.22})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 380); }
+      if (flash > 0) { ctx.fillStyle = `rgba(220,236,255,${flash * (opc.soCeu ? 0.1 : 0.2)})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 380); }
       // raios de ambiente
       if (opc.ambiente && !calmo) {
         proxAmbiente -= dt;
-        if (proxAmbiente <= 0) { const p = chao(Math.random(), 0.2 + Math.random() * 0.7); criarRaio(p.x, p.y, 0); proxAmbiente = 2600 + Math.random() * 4200; }
+        if (proxAmbiente <= 0) { const p = chao(Math.random(), 0.2 + Math.random() * 0.7); criarRaio(p.x, p.y, 0); proxAmbiente = (opc.soCeu ? 5000 : 2600) + Math.random() * (opc.soCeu ? 9000 : 4200); }
       }
       requestAnimationFrame(quadro);
     }
     requestAnimationFrame(quadro);
 
-    const CORES = { quente: "#ffe14d", morna: "#9d94ff", fria: "#6f7aa6" };
+    const CORES = { quente: "#f2c14e", morna: "#8fd3ff", fria: "#4c5674" };
     return {
       // cai um raio em um ponto do chão (px,py em 0..1); tipo = quente|morna|fria
       atingir(px, py, tipo, nome) {

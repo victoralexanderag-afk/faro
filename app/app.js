@@ -33,7 +33,8 @@
     raio: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h5.5L9 22l9-12.5h-5.6z"/></svg>',
     lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   };
-  const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 4 12 37h16l-5 23 30-35H36l5-21z" fill="#ffe14d" stroke="#14171e" stroke-width="3" stroke-linejoin="round"/></svg>';
+  const ZRAIO = '<svg viewBox="6 6 52 52" aria-hidden="true"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#c88a1e"/></linearGradient></defs><path d="M6 6H58V17L37 30H49L22 47H58V58H6V47L27 34H15L39 17H6Z" fill="url(#zg)"/></svg>';
+  const LOGO = `<span class="palavra" aria-label="Zeus">${ZRAIO}<span aria-hidden="true">EUS</span></span>`;
 
   // ------------------------------------------------------------------ estado
   const E = {
@@ -76,7 +77,7 @@
           <p>O Zeus varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p></div>
         </section>
         <form id="fEntrar" novalidate>
-          <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>Prospecção com auditoria</small></span></a>
+          <a class="marca" href="#leads"><span>${LOGO}<small>Prospecção com auditoria</small></span></a>
           <h2>Entrar</h2>
           ${API.demo ? `<p class="demo-aviso">Modo demonstração: as empresas são fictícias e tudo fica salvo só neste navegador. Entre com qualquer e-mail.</p>` : ""}
           <label class="campo"><span>E-mail</span><input class="ent" type="email" name="email" autocomplete="username" required></label>
@@ -85,8 +86,9 @@
           <button class="btn prin" type="submit">Entrar</button>
         </form>
       </main>`;
-    E.ceu?.parar(); E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: 0.5 });
-    [[.62,.3,"quente","Clínica com 4,9★ e sem site"],[.78,.55,"morna"],[.58,.72,"quente","Ótica com site fora do ar"],[.9,.25,"fria"],[.72,.12,"morna"]]
+    E.ceu?.parar(); const estreito = innerWidth < 760;
+    E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: estreito ? 0.28 : 0.5, semRotulos: estreito });
+    [[.66,.16,"quente","Clínica com 4,9★ e sem site"],[.86,.34,"morna"],[.6,.42,"quente","Ótica com site fora do ar"],[.92,.1,"fria"],[.76,.05,"morna"]]
       .forEach(([x, y, t, n], i) => setTimeout(() => E.ceu?.atingir(x, y, t, n), 700 + i * 900));
     $("#fEntrar").addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -126,8 +128,8 @@
     E.ceu?.parar(); E.ceu = null;
     raiz.innerHTML = `
       <div class="app">
-        <header class="ceu"><div class="ceu-dentro">
-          <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>${esc(E.org?.nome || "")}</small></span></a>
+        <header class="ceu"><canvas id="ceuTopo" aria-hidden="true"></canvas><div class="ceu-dentro">
+          <a class="marca" href="#leads"><span>${LOGO}<small>${esc(E.org?.nome || "")}</small></span></a>
           <nav class="nav" aria-label="Principal">${nav(false)}</nav>
           <div class="ceu-fim">
             ${API.demo ? `<span class="demo-tag">Demonstração</span>` : ""}
@@ -138,6 +140,7 @@
         <main class="palco" id="palco"></main>
         <nav class="nav-baixo" aria-label="Principal">${nav(true)}</nav>
       </div>`;
+    E.ceuTopo?.parar(); E.ceuTopo = Tempestade($("#ceuTopo"), { ambiente: true, soCeu: true });
     const tela = { leads: telaLeads, rotina: telaRotina, funil: telaFunil, varreduras: telaVarreduras, ajustes: telaAjustes }[r];
     tela($("#palco"));
   }
