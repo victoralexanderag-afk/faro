@@ -20,7 +20,8 @@
     const ro = new ResizeObserver(medir); ro.observe(canvas); medir();
 
     // horizonte e chão (cidade vista de cima, em perspectiva)
-    const horiz = () => H * (opc.horizonte || 0.42);
+    let hz = opc.subida ? 1.08 : (opc.horizonte || 0.42), hzInicio = 0;
+    const horiz = () => H * hz;
     function chao(px, py) { // px,py em 0..1 -> ponto na tela
       const h = horiz(), y = h + (H - h) * Math.pow(py, 1.35);
       const largura = 0.35 + 0.65 * Math.pow(py, 1.35);
@@ -34,7 +35,7 @@
     }
 
     function criarRaio(x, y, forca) {
-      const x0 = x + (Math.random() - 0.5) * W * 0.25, y0 = -10;
+      const x0 = x + (Math.random() - 0.5) * W * (forca >= 3 ? 0.04 : 0.25), y0 = -10;
       const tronco = caminho(x0, y0, x, y, Math.max(60, W * 0.12), 7);
       const galhos = [];
       for (let i = 0; i < 3 + forca * 3; i++) {
@@ -42,8 +43,8 @@
         const a = (Math.random() - 0.5) * 1.6 + Math.PI / 2, d = 40 + Math.random() * 120;
         galhos.push(caminho(p[0], p[1], p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d, 30, 4));
       }
-      raios.push({ tronco, galhos, vida: 1, forca });
-      flash = Math.max(flash, 0.25 + forca * 0.35);
+      raios.push({ tronco, galhos, vida: forca >= 3 ? 1.8 : 1, forca });
+      flash = Math.max(flash, forca >= 3 ? 1.6 : 0.25 + forca * 0.35);
     }
 
     function desenharLinha(pts, larg, cor) {
@@ -55,10 +56,16 @@
     function quadro(t) {
       if (!vivo) return;
       const dt = Math.min(64, t - (ultimo || t)); ultimo = t;
+      if (opc.subida && t > (opc.subida.atraso || 0)) {
+        if (!hzInicio) hzInicio = t;
+        const k = Math.min(1, (t - hzInicio) / (opc.subida.duracao || 1600)), e = 1 - Math.pow(1 - k, 3);
+        hz = 1.08 + ((opc.horizonte || 0.42) - 1.08) * e;
+        if (k >= 1) opc.subida = null;
+      }
       // céu
       const g = ctx.createLinearGradient(0, 0, 0, H);
       if (opc.soCeu) { g.addColorStop(0, "rgba(5,6,15,0)"); g.addColorStop(1, "rgba(5,6,15,0)"); }
-      else { const h = opc.horizonte || 0.42; g.addColorStop(0, "#03040b"); g.addColorStop(h - 0.01, "#121a3d"); g.addColorStop(h, "#0a0f26"); g.addColorStop(1, "#05060f"); }
+      else { const h = Math.min(0.99, hz); g.addColorStop(0, "#03040b"); g.addColorStop(h - 0.01, "#121a3d"); g.addColorStop(h, "#0a0f26"); g.addColorStop(1, "#05060f"); }
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       // nuvens
       for (const n of nuvens) {
@@ -99,13 +106,13 @@
         if (r.vida <= 0) { raios.splice(i, 1); continue; }
         const a = Math.max(0, r.vida);
         ctx.shadowColor = "#8fd3ff"; ctx.shadowBlur = 20;
-        desenharLinha(r.tronco, 6 * a, `rgba(143,211,255,${0.35 * a})`);
+        desenharLinha(r.tronco, (6 + r.forca * 5) * a, `rgba(143,211,255,${0.35 * a})`);
         ctx.shadowBlur = 0;
-        desenharLinha(r.tronco, 2.2 * a + 0.5, `rgba(255,250,225,${a})`);
+        desenharLinha(r.tronco, (2.2 + r.forca * 1.4) * a + 0.5, `rgba(255,250,225,${a})`);
         for (const gl of r.galhos) desenharLinha(gl, 1 * a, `rgba(210,235,255,${0.7 * a})`);
       }
       // clarão
-      if (flash > 0) { ctx.fillStyle = `rgba(220,236,255,${flash * (opc.soCeu ? 0.1 : 0.2)})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 380); }
+      if (flash > 0) { ctx.fillStyle = `rgba(220,236,255,${flash > 1 ? Math.min(0.85, flash - 0.6) : flash * (opc.soCeu ? 0.1 : 0.2)})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 380); }
       // raios de ambiente
       if (opc.ambiente && !calmo) {
         proxAmbiente -= dt;
@@ -124,6 +131,9 @@
         if (!calmo) criarRaio(p.x, p.y, forca);
         alvos.push({ px, py, forca, cor: CORES[tipo] || CORES.fria, nome, idade: 0 });
       },
+      // golpe direto em um ponto da tela (fx,fy em 0..1), o mais forte de todos
+      golpe(fx, fy) { if (!calmo) criarRaio(W * fx, H * fy, 3); else flash = 0.6; },
+      pular() { opc.subida = null; hz = opc.horizonte || 0.42; },
       acalmar() { opc.ambiente = false; },
       parar() { vivo = false; ro.disconnect(); },
     };

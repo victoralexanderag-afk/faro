@@ -11,8 +11,12 @@ async def main():
             pg = await ctx.new_page()
             pg.on("pageerror", lambda e: erros.append(f"{nome}: {e}"))
             pg.on("console", lambda m: m.type=="error" and erros.append(f"{nome} console: {m.text}"))
+            prev = 0
             await pg.goto(BASE + "?demo")
-            await pg.wait_for_timeout(3200); await pg.screenshot(path=f"/tmp/shots/{nome}-0-login.png")
+            for ms in (450, 1150, 1700, 2500, 3500):
+                await pg.wait_for_timeout(ms - (0 if ms == 450 else prev)); prev = ms
+                await pg.screenshot(path=f"/tmp/shots/{nome}-0-abre-{ms}.png")
+            await pg.wait_for_timeout(1800); await pg.screenshot(path=f"/tmp/shots/{nome}-0-login.png")
             await pg.fill("input[name=email]", "victor@teste")
             await pg.click("button[type=submit]")
             await pg.wait_for_selector(".palco")

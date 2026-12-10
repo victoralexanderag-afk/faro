@@ -69,14 +69,17 @@
 
   // -------------------------------------------------------------- login
   async function telaEntrada() {
+    const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let jaViu = false; try { jaViu = sessionStorage.getItem("zeus-abertura") === "1"; } catch { /* sem storage */ }
+    const cinema = !calmo && !jaViu;
     raiz.innerHTML = `
-      <main class="entrada">
-        <section class="arte" aria-hidden="true">
-          <canvas id="ceuLogin"></canvas>
-          <div class="frase"><h1>Encontre quem precisa de você</h1>
-          <p>O Zeus varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p></div>
+      <main class="entrada ${cinema ? "cinema" : ""}">
+        <canvas id="ceuLogin" aria-hidden="true"></canvas>
+        <section class="frase">
+          <h1><span class="linha"><span>Encontre quem</span></span><span class="linha"><span>precisa de você</span></span></h1>
+          <p>O Zeus varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p>
         </section>
-        <form id="fEntrar" novalidate>
+        <form id="fEntrar" class="vidro" novalidate>
           <a class="marca" href="#leads"><span>${LOGO}<small>Prospecção com auditoria</small></span></a>
           <h2>Entrar</h2>
           ${API.demo ? `<p class="demo-aviso">Modo demonstração: as empresas são fictícias e tudo fica salvo só neste navegador. Entre com qualquer e-mail.</p>` : ""}
@@ -85,11 +88,26 @@
           <p class="erro" id="erroEntrar" aria-live="polite"></p>
           <button class="btn prin" type="submit">Entrar</button>
         </form>
+        ${cinema ? `<div class="abertura" aria-hidden="true"><div class="trono">${ZRAIO}<span class="eus">EUS</span></div></div>
+          <button class="btn fant pular" type="button">Pular abertura</button>` : ""}
       </main>`;
     E.ceu?.parar(); const estreito = innerWidth < 760;
-    E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: estreito ? 0.28 : 0.5, semRotulos: estreito });
-    [[.66,.16,"quente","Clínica com 4,9★ e sem site"],[.86,.34,"morna"],[.6,.42,"quente","Ótica com site fora do ar"],[.92,.1,"fria"],[.76,.05,"morna"]]
-      .forEach(([x, y, t, n], i) => setTimeout(() => E.ceu?.atingir(x, y, t, n), 700 + i * 900));
+    E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: estreito ? 0.3 : 0.55, semRotulos: estreito, subida: cinema ? { atraso: 1100, duracao: 1900 } : null });
+    const timers = [];
+    const alvosDemo = () => (innerWidth < 760 ? [[.3, .06, "quente"], [.7, .1, "morna"], [.55, .02, "quente"], [.15, .12, "fria"]]
+      : [[.42, .12, "quente", "Clínica com 4,9★ e sem site"], [.58, .2, "morna"], [.3, .26, "quente", "Ótica com site fora do ar"], [.5, .04, "fria"], [.22, .08, "morna"]])
+      .forEach(([x, y, t, n], i) => timers.push(setTimeout(() => E.ceu?.atingir(x, y, t, n), 600 + i * 900)));
+    const fim = () => {
+      timers.splice(0).forEach(clearTimeout);
+      try { sessionStorage.setItem("zeus-abertura", "1"); } catch { /* ok */ }
+      $(".entrada")?.classList.remove("cinema"); $(".entrada")?.classList.add("pronta");
+      $(".abertura")?.remove(); $(".pular")?.remove(); E.ceu?.pular(); alvosDemo();
+    };
+    if (cinema) {
+      timers.push(setTimeout(() => E.ceu?.golpe(0.5, 0.46), 950));
+      timers.push(setTimeout(fim, 4300));
+      $(".pular").onclick = fim;
+    } else alvosDemo();
     $("#fEntrar").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const fd = new FormData(ev.target), b = ev.target.querySelector("button");
