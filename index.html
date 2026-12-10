@@ -1,1 +1,437 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Zeus</title><script>location.replace("app/"+location.search+location.hash)</script><a href="app/">Abrir o Zeus</a>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05060f">
+<title>Zeus — os seus próximos clientes já estão no mapa</title>
+<meta name="description" content="O Zeus varre o Google Maps da sua cidade, audita o site de cada empresa e mostra quem precisa de você hoje, com a mensagem pronta pro WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080d'/%3E%3Cpath d='M12 12H52V20L36 30H45L24 44H52V52H12V44L28 34H19L37 20H12Z' fill='%23f2c14e'/%3E%3C/svg%3E">
+<link rel="preload" href="app/fontes/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Zeus — página de apresentação
+   Ideia: a página é uma tempestade que se organiza. Faíscas soltas viram o Z, o Z cai sobre a cidade,
+   a cidade acende as empresas que precisam de você, e uma delas vira um card com voltagem.
+   Cor: noite #05060F, ouro #F2C14E, elétrico #8FD3FF, texto #EEF1F7. Tipo: Unbounded + Geist Sans. */
+@font-face{font-family:UB;src:url(app/fontes/unbounded-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:UB;src:url(app/fontes/unbounded-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:GS;src:url(app/fontes/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:GS;src:url(app/fontes/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:GS;src:url(app/fontes/geist-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--noite:#05060f;--painel:#0d1019;--painel2:#141824;--borda:rgba(255,255,255,.08);--borda2:rgba(255,255,255,.14);--luz:rgba(255,255,255,.09);
+  --texto:#eef1f7;--suave:#97a0b5;--apagado:#5c6479;--ouro:#f2c14e;--eletrico:#8fd3ff;--alerta:#ff5d6c;--ganho:#3ddc97;--zap:#25d366;
+  --grad:linear-gradient(135deg,#fff3cf 0%,#f2c14e 45%,#c88a1e 100%);--t:UB,system-ui,sans-serif;--f:GS,system-ui,sans-serif;--max:1240px}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--noite);scroll-behavior:smooth}
+body{color:var(--texto);font:400 16.5px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:var(--t);font-weight:800;letter-spacing:-.025em;line-height:1.02}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:3px;border-radius:6px}
+#faiscas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.veu-grao{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,header,footer{position:relative;z-index:2}
+.dentro{width:100%;max-width:var(--max);margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:10px;font:700 15px var(--f);text-decoration:none;border:1px solid var(--borda2);
+  background:rgba(20,24,36,.6);backdrop-filter:blur(10px);color:var(--texto);box-shadow:inset 0 1px 0 var(--luz);transition:transform .15s,box-shadow .2s,border-color .2s;cursor:pointer}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.ouro{background:var(--grad);color:#1f1500;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 40px -12px rgba(242,193,78,.8)}
+.btn.ouro:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 16px 56px -10px rgba(242,193,78,1)}
+.btn svg{width:18px;height:18px}
+.palavra{display:inline-flex;align-items:flex-end;font:800 22px/1 var(--t);letter-spacing:.04em}
+.palavra svg{height:.725em;width:auto;margin:0 .14em .135em 0;filter:drop-shadow(0 0 10px rgba(242,193,78,.5))}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="faiscas" aria-hidden="true"></canvas>
+<div class="veu-grao" aria-hidden="true"></div>
+
+<style>
+.topo{position:fixed;top:0;left:0;right:0;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.topo.rolou{background:rgba(5,6,15,.72);backdrop-filter:blur(16px) saturate(1.4);border-color:var(--borda)}
+.topo .dentro{display:flex;align-items:center;gap:32px;height:76px}
+.topo nav{display:flex;gap:28px;margin-left:auto}
+.topo nav a{text-decoration:none;color:var(--suave);font-size:14.5px;font-weight:500}
+.topo nav a:hover{color:var(--texto)}
+.topo .btn{min-height:42px;padding:0 18px;font-size:14px}
+@media (max-width:860px){.topo nav{display:none}.topo .btn{margin-left:auto}}
+</style>
+<header class="topo" id="topo"><div class="dentro">
+  <a href="#inicio" aria-label="Zeus, início"><span class="palavra" aria-hidden="true"><svg viewBox="6 6 52 52"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#c88a1e"/></linearGradient></defs><path d="M6 6H58V17L37 30H49L22 47H58V58H6V47L27 34H15L39 17H6Z" fill="url(#zg)"/></svg>EUS</span></a>
+  <nav aria-label="Seções"><a href="#como">Como funciona</a><a href="#prova">Macapá</a><a href="#voltagem">Voltagem</a><a href="#simulador">Simulador</a></nav>
+  <a class="btn" href="app/">Entrar</a>
+</div></header>
+
+<main>
+<style>
+.cena{min-height:100vh;display:flex;align-items:center;padding:120px 0 80px}
+.heroi h1{font-size:clamp(44px,7.2vw,112px);max-width:11ch;text-wrap:balance}
+.heroi h1 .ouro{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroi p{font-size:clamp(17px,1.5vw,20px);color:#b7bfd2;max-width:46ch;margin-top:28px}
+.heroi .acoes{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap}
+.heroi .rolar{position:absolute;left:50%;bottom:28px;translate:-50% 0;color:var(--suave);font-size:13px;display:grid;justify-items:center;gap:8px}
+.heroi .rolar i{width:1px;height:42px;background:linear-gradient(var(--ouro),transparent);animation:desce 2s ease-in-out infinite}
+@keyframes desce{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.chega>*{opacity:0;transform:translateY(24px);animation:chega 1s cubic-bezier(.2,.8,.2,1) forwards}
+.chega>*:nth-child(2){animation-delay:.15s}.chega>*:nth-child(3){animation-delay:.3s}
+@keyframes chega{to{opacity:1;transform:none}}
+</style>
+<section class="cena heroi" id="inicio" data-cena="nuvem">
+  <div class="dentro chega">
+    <h1>Os seus próximos clientes <span class="ouro">já estão no mapa</span></h1>
+    <p>O Zeus varre o Google Maps da sua cidade, audita o site de cada empresa e mostra quem precisa de você hoje, com a mensagem pronta pro WhatsApp.</p>
+    <div class="acoes"><a class="btn ouro" href="app/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h5.5L9 22l9-12.5h-5.6z"/></svg>Entrar no Zeus</a><a class="btn" href="#como">Ver o raio cair</a></div>
+  </div>
+  <div class="rolar" aria-hidden="true"><i></i>Role</div>
+</section>
+
+<style>
+.como{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.titulo{font-size:clamp(34px,4.6vw,64px);text-wrap:balance}
+.lead{color:#b7bfd2;font-size:18px;max-width:44ch;margin-top:20px}
+.passos{list-style:none;padding:0;display:grid;gap:14px;margin-top:40px;counter-reset:p}
+.passo{position:relative;padding:22px 24px 22px 76px;border-radius:16px;background:rgba(13,16,25,.72);backdrop-filter:blur(12px);border:1px solid var(--borda);box-shadow:inset 0 1px 0 var(--luz)}
+.passo::before{counter-increment:p;content:counter(p);position:absolute;left:22px;top:20px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  font:800 15px var(--t);color:#1f1500;background:var(--grad);box-shadow:0 0 24px -4px rgba(242,193,78,.7)}
+.passo h3{font-size:19px;letter-spacing:-.015em}
+.passo p{color:var(--suave);font-size:15px;margin-top:6px}
+@media (max-width:900px){.como{grid-template-columns:1fr}.como .vazio-z{height:52vh}}
+</style>
+<section class="cena" id="como" data-cena="z">
+  <div class="dentro como">
+    <div>
+      <h2 class="titulo">Três movimentos. Um raio.</h2>
+      <p class="lead">Você escolhe onde caçar. O Zeus faz o trabalho chato de abrir site por site e te entrega só quem vale a conversa.</p>
+      <ol class="passos">
+        <li class="passo"><h3>Varrer</h3><p>Nicho, cidade e raio. Em segundos chegam até 60 empresas do Google Maps, com telefone, site e avaliações.</p></li>
+        <li class="passo"><h3>Auditar</h3><p>Cada site é aberto e examinado: se está no ar, se funciona no celular, se tem WhatsApp, pixel e agendamento.</p></li>
+        <li class="passo"><h3>Abordar</h3><p>Cada empresa ganha uma voltagem de 0 a 100 e uma mensagem escrita a partir dos problemas reais dela.</p></li>
+      </ol>
+    </div>
+    <div class="vazio-z" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+.prova{display:grid;gap:48px}
+.prova .titulo{max-width:16ch}
+.selo-data{display:inline-flex;align-items:center;gap:10px;font:600 13px var(--t);color:var(--eletrico);padding:8px 14px;border-radius:99px;border:1px solid rgba(143,211,255,.3);background:rgba(143,211,255,.06);margin-bottom:24px}
+.selo-data i{width:8px;height:8px;border-radius:50%;background:var(--eletrico);box-shadow:0 0 12px var(--eletrico);animation:pisca 1.6s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.3}}
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--borda);border-radius:20px;overflow:hidden;background:rgba(13,16,25,.7);backdrop-filter:blur(14px)}
+.numeros div{padding:30px 28px;display:grid;gap:10px;align-content:start}
+.numeros div+div{border-left:1px solid var(--borda)}
+.numeros b{font:800 clamp(40px,4.4vw,64px)/1 var(--t);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.numeros div:nth-child(4) b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.numeros span{color:var(--suave);font-size:14.5px;line-height:1.45}
+.rodape-prova{color:var(--apagado);font-size:13.5px}
+@media (max-width:860px){.numeros{grid-template-columns:1fr 1fr}.numeros div:nth-child(3){border-left:0}.numeros div:nth-child(n+3){border-top:1px solid var(--borda)}}
+</style>
+<section class="cena" id="prova" data-cena="cidade">
+  <div class="dentro prova">
+    <div>
+      <span class="selo-data"><i></i>Varreduras reais, Macapá, 10 de dezembro de 2026</span>
+      <h2 class="titulo">Duas buscas. Dezoito segundos. Cinco clientes prontos.</h2>
+      <p class="lead">A primeira noite do Zeus no ar: clínicas médicas e escritórios de advocacia num raio de 12 km. Cada ponto aceso na cidade é uma empresa auditada.</p>
+    </div>
+    <div class="numeros">
+      <div><b data-conta="40">0</b><span>empresas encontradas e auditadas</span></div>
+      <div><b data-conta="18" data-sufixo="s">0</b><span>somando as duas varreduras, da busca ao último site</span></div>
+      <div><b data-conta="25">0</b><span>sem site ou com o site fora do ar</span></div>
+      <div><b data-conta="5">0</b><span>com voltagem acima de 70, prontas pra abordar hoje</span></div>
+    </div>
+    <p class="rodape-prova">Números tirados do próprio banco do Zeus. Os nomes das empresas ficam só no painel de quem fez a busca.</p>
+  </div>
+</section>
+
+<style>
+.voltagem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:center}
+.cartao{position:relative;padding:30px;border-radius:24px;background:linear-gradient(180deg,rgba(20,24,36,.88),rgba(10,12,20,.92));backdrop-filter:blur(18px);
+  border:1px solid rgba(242,193,78,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 60px 140px -40px rgba(0,0,0,.9),0 0 80px -30px rgba(242,193,78,.5)}
+.cartao .exemplo{position:absolute;top:18px;right:20px;font-size:12px;color:var(--apagado)}
+.cartao .cab{display:flex;gap:22px;align-items:center}
+.cartao .volt b{display:block;font:800 76px/.9 var(--t);letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cartao .pilha{display:flex;gap:4px;margin-top:10px}.cartao .pilha i{width:18px;height:6px;border-radius:2px;background:var(--ouro);box-shadow:0 0 10px var(--ouro)}
+.cartao h3{font-size:22px}
+.cartao .sub{color:var(--suave);font-size:14px;margin-top:6px}
+.selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.selo{font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid var(--borda);background:rgba(255,255,255,.04);color:var(--suave)}
+.selo.q{color:var(--ouro);border-color:rgba(242,193,78,.3);background:rgba(242,193,78,.1)}
+.cartao ul{list-style:none;padding:0;display:grid;gap:8px;margin:24px 0;font-size:15px;color:#c7cddb}
+.cartao li{display:flex;gap:10px}
+.cartao li::before{content:"";flex:none;width:8px;height:12px;margin-top:6px;background:var(--ouro);clip-path:polygon(60% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%)}
+.cartao .msg{padding:16px 18px;border-radius:14px;background:rgba(37,211,102,.07);border:1px solid rgba(37,211,102,.22);font-size:14.5px;color:#d6e9dc;line-height:1.55}
+.cartao .msg small{display:block;color:var(--zap);font-weight:600;margin-bottom:6px;font-size:12.5px}
+.cartao .pe{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:16px;flex-wrap:wrap}
+.cartao .pe span{color:var(--suave);font-size:13.5px}
+.cartao .pe b{font:800 26px var(--t);letter-spacing:-.02em}
+.escala{display:grid;gap:12px;margin-top:36px}
+.escala div{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:baseline}
+.escala b{font:800 22px var(--t)}
+.escala p{color:var(--suave);font-size:15px}
+.escala .q b{color:var(--ouro)}.escala .m b{color:var(--eletrico)}.escala .f b{color:var(--apagado)}
+@media (max-width:900px){.voltagem{grid-template-columns:1fr}}
+</style>
+<section class="cena" id="voltagem" data-cena="halo">
+  <div class="dentro voltagem">
+    <div>
+      <h2 class="titulo">Cada empresa vira uma voltagem.</h2>
+      <p class="lead">De 0 a 100. Junta o tamanho do problema que ela tem hoje com a força que ela já conquistou no Google. Quanto mais alta, mais perto do sim.</p>
+      <div class="escala">
+        <div class="q"><b>70+</b><p>Quente. Tem dinheiro, tem fama e tem um buraco claro. Chama hoje.</p></div>
+        <div class="m"><b>50–69</b><p>Morna. Vale a conversa, com uma abordagem mais consultiva.</p></div>
+        <div class="f"><b>0–49</b><p>Fria. O site já resolve, ou a empresa ainda é pequena demais.</p></div>
+      </div>
+    </div>
+    <article class="cartao" aria-label="Exemplo de empresa analisada">
+      <span class="exemplo">Exemplo ilustrativo</span>
+      <div class="cab"><div class="volt"><b>84</b><div class="pilha"><i></i><i></i><i></i></div></div>
+        <div><h3>Clínica Vida Plena</h3><p class="sub">Clínica médica, 4,8★ em 212 avaliações</p><div class="selos"><span class="selo q">Sem site</span><span class="selo">Celular no Google</span></div></div></div>
+      <ul><li>Não tem site cadastrado no Google Maps</li><li>212 pessoas avaliaram, e nenhuma acha onde marcar consulta</li><li>Ninguém da região aparece com anúncio pra esse bairro</li></ul>
+      <div class="msg"><small>Mensagem pronta · Fama no Google</small>Boa tarde! Tudo bem? Aqui é o Victor, da Atlas. Primeiro, parabéns: 4,8 estrelas com 212 avaliações é coisa rara. Por isso mesmo me chamou atenção que vocês ainda não têm um site…</div>
+      <div class="pe"><span>Ofereça <strong style="color:var(--texto)">Site profissional</strong></span><b>R$ 2.500</b></div>
+    </article>
+  </div>
+</section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center}
+.painel-sim{padding:30px;border-radius:24px;background:rgba(13,16,25,.78);backdrop-filter:blur(16px);border:1px solid var(--borda);box-shadow:inset 0 1px 0 var(--luz);display:grid;gap:24px}
+.grupo{display:grid;gap:10px}
+.grupo>span{font-size:14px;color:var(--suave);font-weight:500}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.opcoes button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--borda2);background:transparent;color:var(--suave);font:500 14px var(--f);cursor:pointer;transition:all .15s}
+.opcoes button:hover{color:var(--texto);border-color:rgba(255,255,255,.3)}
+.opcoes button[aria-pressed=true]{background:var(--texto);color:var(--noite);border-color:var(--texto)}
+.faixa{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.faixa output{font:700 16px var(--t);min-width:56px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--ouro) var(--p,50%),rgba(255,255,255,.1) var(--p,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(242,193,78,.35),0 4px 12px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(242,193,78,.35)}
+.leitura{display:grid;justify-items:center;text-align:center;gap:14px}
+.leitura .n{font:800 clamp(110px,15vw,200px)/.85 var(--t);letter-spacing:-.06em;font-variant-numeric:tabular-nums;transition:color .3s}
+.leitura .n.quente{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.leitura .n.morna{color:var(--eletrico)}.leitura .n.fria{color:var(--apagado)}
+.leitura .rot{font:700 18px var(--t)}
+.leitura .of{color:var(--suave);font-size:15px;max-width:30ch;min-height:48px}
+@media (max-width:900px){.sim{grid-template-columns:1fr}.leitura{order:-1}}
+</style>
+<section class="cena" id="simulador" data-cena="medidor">
+  <div class="dentro">
+    <h2 class="titulo" style="max-width:18ch">Mexa nos fios. Veja a voltagem.</h2>
+    <p class="lead">É a mesma conta que o Zeus faz em cada empresa da varredura. Monte uma empresa imaginária e veja o que ele acharia dela.</p>
+    <div class="sim" style="margin-top:48px">
+      <form class="painel-sim" id="fSim" onsubmit="return false">
+        <div class="grupo"><span>O site dela no Google</span><div class="opcoes" data-campo="site">
+          <button type="button" data-v="nenhum" aria-pressed="true">Não tem</button><button type="button" data-v="insta" aria-pressed="false">Só Instagram</button>
+          <button type="button" data-v="fora" aria-pressed="false">Fora do ar</button><button type="button" data-v="velho" aria-pressed="false">Velho e lento</button><button type="button" data-v="bom" aria-pressed="false">Moderno</button></div></div>
+        <div class="grupo"><span>Avaliações no Google</span><div class="faixa"><input type="range" id="sAv" min="0" max="400" step="5" value="180" aria-label="Avaliações"><output id="oAv">180</output></div></div>
+        <div class="grupo"><span>Nota no Google</span><div class="faixa"><input type="range" id="sNota" min="30" max="50" step="1" value="47" aria-label="Nota"><output id="oNota">4,7★</output></div></div>
+        <div class="grupo"><span>Telefone no Google</span><div class="opcoes" data-campo="tel">
+          <button type="button" data-v="cel" aria-pressed="true">Celular</button><button type="button" data-v="fixo" aria-pressed="false">Fixo</button><button type="button" data-v="sem" aria-pressed="false">Não tem</button></div></div>
+      </form>
+      <div class="leitura" aria-live="polite"><div class="n quente" id="lN">0</div><div class="rot" id="lRot">Quente</div><p class="of" id="lOf"></p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.final{text-align:center;justify-content:center}
+.final .dentro{display:grid;justify-items:center;gap:28px}
+.final h2{font-size:clamp(40px,6vw,92px);max-width:14ch;text-wrap:balance}
+.final p{color:#b7bfd2;font-size:18px;max-width:44ch}
+.final .espaco{height:34vh}
+footer{border-top:1px solid var(--borda);padding:28px 0;color:var(--apagado);font-size:13.5px}
+footer .dentro{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+<section class="cena final" id="final" data-cena="trono">
+  <div class="dentro">
+    <div class="espaco" aria-hidden="true"></div>
+    <h2>Sua cidade está cheia de empresas esperando um raio.</h2>
+    <p>Faça a primeira varredura hoje. Em menos de um minuto você sabe com quem falar amanhã cedo.</p>
+    <a class="btn ouro" href="app/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h5.5L9 22l9-12.5h-5.6z"/></svg>Entrar no Zeus</a>
+  </div>
+</section>
+</main>
+<footer><div class="dentro"><span>Zeus, da Atlas. Feito em Macapá.</span><span>Dados públicos do Google Maps e dos próprios sites.</span></div></footer>
+
+<script src="app/diag.js"></script>
+<script src="app/mensagens.js"></script>
+<script>
+{
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv = document.getElementById("faiscas"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1;
+  const estreito = () => W < 900;
+  const N = Math.min(2600, Math.round((innerWidth * innerHeight) / 520));
+  const P = Array.from({ length: N }, (_, i) => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: 0, vy: 0, s: Math.random(), cor: Math.random() < 0.72 ? 0 : 1, fase: Math.random() * 6.28, k: i }));
+  const FORMAS = {};
+  let voltAlvo = 0, raios = [], flash = 0;
+
+  // ---------- formas: cada uma devolve N pontos em coordenadas de tela
+  const Z = [[6,6],[58,6],[58,17],[37,30],[49,30],[22,47],[58,47],[58,58],[6,58],[6,47],[27,34],[15,34],[39,17],[6,17]];
+  function dentroPoli(x, y, pts) { let d = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) d = !d; } return d; }
+  function formaZ(cx, cy, tam) {
+    const out = []; let g = 0;
+    while (out.length < N && g++ < N * 40) { const x = 6 + Math.random() * 52, y = 6 + Math.random() * 52; if (dentroPoli(x, y, Z)) out.push([cx + (x - 32) / 52 * tam, cy + (y - 32) / 52 * tam]); }
+    return out;
+  }
+  function chao(px, py, hz) { const y = H * hz + (H - H * hz) * Math.pow(py, 1.35), l = 0.35 + 0.65 * Math.pow(py, 1.35); return [W / 2 + (px - 0.5) * W * 1.3 * l, y]; }
+  function medir() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const e = estreito();
+    // nuvem: faíscas soltas à direita (no celular, em cima)
+    FORMAS.nuvem = P.map(() => { const a = Math.random() * 6.28, r = Math.pow(Math.random(), 0.6); return e ? [W * 0.5 + Math.cos(a) * r * W * 0.55, H * 0.2 + Math.sin(a) * r * H * 0.16] : [W * 0.72 + Math.cos(a) * r * W * 0.26, H * 0.46 + Math.sin(a) * r * H * 0.36]; });
+    FORMAS.z = formaZ(e ? W * 0.5 : W * 0.74, e ? H * 0.62 : H * 0.5, e ? Math.min(W * 0.62, H * 0.34) : Math.min(W * 0.32, H * 0.62));
+    // cidade: pontos sobre a grade e 14 aglomerados acesos
+    const focos = Array.from({ length: 14 }, (_, i) => [0.1 + Math.random() * 0.8, 0.15 + Math.random() * 0.8, i < 5]);
+    FORMAS.cidade = P.map((p, i) => {
+      if (i % 5 === 0) { const f = focos[i % 14]; const a = Math.random() * 6.28, r = Math.random() * 0.018; return chao(f[0] + Math.cos(a) * r, Math.min(1, f[1] + Math.sin(a) * r * 1.5), 0.5); }
+      return i % 2 ? chao(Math.round(Math.random() * 16) / 16, Math.random(), 0.5) : chao(Math.random(), Math.round(Math.random() * 12) / 12, 0.5);
+    });
+    FORMAS.focos = focos;
+    // halo em volta do card
+    FORMAS.halo = P.map(() => { const a = Math.random() * 6.28, r = 0.9 + Math.random() * 0.25; return e ? [W * 0.5 + Math.cos(a) * W * 0.55 * r, H * 0.55 + Math.sin(a) * H * 0.42 * r] : [W * 0.7 + Math.cos(a) * W * 0.27 * r, H * 0.52 + Math.sin(a) * H * 0.46 * r]; });
+    FORMAS.trono = formaZ(W * 0.5, e ? H * 0.24 : H * 0.27, e ? W * 0.5 : Math.min(W * 0.24, H * 0.4));
+  }
+  addEventListener("resize", medir); medir();
+
+  // medidor: coluna de faíscas cuja altura é a voltagem do simulador
+  function alvoMedidor(i) {
+    const e = estreito(), x0 = e ? W * 0.5 : W * 0.93, base = H * 0.9, alt = H * 0.74 * (voltAlvo / 100);
+    const col = i % 3, larg = e ? 120 : 90;
+    if (i / N > voltAlvo / 100 * 0.9 + 0.1) { const a = (i * 2.4) % 6.28; return [x0 + Math.cos(a) * larg * 1.6, base + 20 + Math.sin(a) * 16]; }
+    return [x0 + (col - 1) * larg * 0.35 + (Math.random() - 0.5) * larg * 0.25, base - ((i * 7919) % 1000) / 1000 * alt];
+  }
+
+  // ---------- qual cena está na tela (mistura contínua entre duas)
+  const secoes = [...document.querySelectorAll("[data-cena]")];
+  function cenaAtual() {
+    const meio = scrollY + innerHeight / 2;
+    const c = secoes.map((s) => s.offsetTop + s.offsetHeight / 2);
+    if (meio <= c[0]) return [secoes[0].dataset.cena, secoes[0].dataset.cena, 0];
+    for (let i = 0; i < c.length - 1; i++) if (meio < c[i + 1]) { const t = (meio - c[i]) / (c[i + 1] - c[i]); return [secoes[i].dataset.cena, secoes[i + 1].dataset.cena, Math.min(1, Math.max(0, (t - 0.25) / 0.5))]; }
+    const u = secoes[secoes.length - 1].dataset.cena; return [u, u, 0];
+  }
+  const ponto = (nome, i, tm) => {
+    if (nome === "medidor") return alvoMedidor(i);
+    const f = FORMAS[nome][i % FORMAS[nome].length];
+    if (nome === "nuvem") return [f[0] + Math.sin(tm / 1400 + P[i].fase) * 18, f[1] + Math.cos(tm / 1700 + P[i].fase) * 14];
+    if (nome === "halo") { const cx = estreito() ? W * 0.5 : W * 0.7, cy = estreito() ? H * 0.55 : H * 0.52, a = tm / 9000; const dx = f[0] - cx, dy = f[1] - cy; return [cx + dx * Math.cos(a) - dy * Math.sin(a) * 0.6, cy + dy * Math.cos(a) + dx * Math.sin(a) * 0.4]; }
+    return f;
+  };
+  const suave = (t) => t * t * (3 - 2 * t);
+
+  // ---------- raios
+  function caminho(x0, y0, x1, y1, d, n) { if (!n) return [[x0, y0], [x1, y1]]; const mx = (x0 + x1) / 2 + (Math.random() - 0.5) * d, my = (y0 + y1) / 2 + (Math.random() - 0.5) * d * 0.25; return caminho(x0, y0, mx, my, d / 2, n - 1).concat(caminho(mx, my, x1, y1, d / 2, n - 1).slice(1)); }
+  function raio(x, y, forte) { if (calmo) return; raios.push({ pts: caminho(x + (Math.random() - 0.5) * 120, -20, x, y, Math.max(80, W * 0.1), 7), vida: 1, forte }); flash = Math.max(flash, forte ? 0.9 : 0.35); }
+  let ultimaCena = "nuvem", proxRaio = 2500;
+
+  let ultimo = 0;
+  function quadro(tm) {
+    const dt = Math.min(50, tm - (ultimo || tm)); ultimo = tm;
+    const [a, b, t] = cenaAtual(), k = suave(t), dominante = t < 0.5 ? a : b;
+    if (dominante !== ultimaCena) { ultimaCena = dominante; const alvo = dominante === "z" || dominante === "trono" ? [estreito() ? W * 0.5 : (dominante === "z" ? W * 0.74 : W * 0.5), estreito() ? H * 0.45 : H * 0.3] : [W * (0.3 + Math.random() * 0.4), H * 0.55]; raio(alvo[0], alvo[1], true); }
+    proxRaio -= dt; if (proxRaio <= 0 && (dominante === "nuvem" || dominante === "cidade")) { const x = dominante === "nuvem" ? (estreito() ? W * 0.5 : W * 0.72) + (Math.random() - 0.5) * W * 0.3 : W * (0.15 + Math.random() * 0.7); raio(x, dominante === "nuvem" ? H * (0.3 + Math.random() * 0.3) : H * (0.55 + Math.random() * 0.35), false); proxRaio = 2600 + Math.random() * 3500; }
+
+    ctx.clearRect(0, 0, W, H);
+    // céu e horizonte
+    const fundo = ctx.createRadialGradient(W * 0.6, H * 0.35, 0, W * 0.6, H * 0.35, Math.max(W, H) * 0.8);
+    fundo.addColorStop(0, "#111a3a"); fundo.addColorStop(1, "#05060f"); ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+    const cidadeK = a === "cidade" ? 1 - k : b === "cidade" ? k : 0;
+    if (cidadeK > 0.01) {
+      ctx.globalAlpha = cidadeK * 0.5; ctx.strokeStyle = "#8fd3ff"; ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = 0; i <= 16; i++) { const p0 = chao(i / 16, 0, 0.5), p1 = chao(i / 16, 1, 0.5); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); }
+      for (let j = 0; j <= 12; j++) { const p0 = chao(0, j / 12, 0.5), p1 = chao(1, j / 12, 0.5); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); }
+      ctx.globalAlpha = cidadeK * 0.12; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    if (cidadeK > 0.3) {
+      ctx.globalCompositeOperation = "lighter";
+      FORMAS.focos.forEach((f, j) => { if (!f[2]) return; const c = chao(f[0], f[1], 0.5), r = 46 + 14 * Math.sin(tm / 500 + j);
+        const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); g.addColorStop(0, `rgba(242,193,78,${0.45 * cidadeK})`); g.addColorStop(1, "rgba(242,193,78,0)");
+        ctx.fillStyle = g; ctx.fillRect(c[0] - r, c[1] - r, r * 2, r * 2); });
+      ctx.globalCompositeOperation = "source-over";
+    }
+    // faíscas
+    ctx.globalCompositeOperation = "lighter";
+    const mola = calmo ? 1 : 0.065;
+    for (let i = 0; i < N; i++) {
+      const p = P[i], pa = ponto(a, i, tm), pb = a === b ? pa : ponto(b, i, tm);
+      const tx = pa[0] + (pb[0] - pa[0]) * k, ty = pa[1] + (pb[1] - pa[1]) * k;
+      p.vx = (p.vx + (tx - p.x) * mola) * 0.82; p.vy = (p.vy + (ty - p.y) * mola) * 0.82;
+      p.x += p.vx; p.y += p.vy;
+      const bril = 0.55 + 0.45 * Math.sin(tm / 300 + p.fase) * (calmo ? 0 : 1);
+      const quente = dominante === "cidade" && i % 5 === 0 && FORMAS.focos[i % 14][2];
+      ctx.fillStyle = p.cor && !quente ? `rgba(143,211,255,${0.7 * bril})` : `rgba(242,193,78,${(quente ? 1 : 0.85) * bril})`;
+      const tam = quente ? 2.8 : 1.4 + p.s * 1.5;
+      ctx.fillRect(p.x - tam / 2, p.y - tam / 2, tam, tam);
+      if (i % 4 === 0) { ctx.globalAlpha = 0.07 * bril; ctx.fillRect(p.x - 4, p.y - 4, 8, 8); ctx.globalAlpha = 1; }
+    }
+    ctx.globalCompositeOperation = "source-over";
+    // raios e clarão
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let i = raios.length - 1; i >= 0; i--) {
+      const r = raios[i]; r.vida -= dt / (r.forte ? 520 : 380); if (r.vida <= 0) { raios.splice(i, 1); continue; }
+      const v = r.vida, linha = (w, c) => { ctx.beginPath(); ctx.moveTo(r.pts[0][0], r.pts[0][1]); for (const q of r.pts) ctx.lineTo(q[0], q[1]); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
+      ctx.shadowColor = "#8fd3ff"; ctx.shadowBlur = 24; linha((r.forte ? 12 : 6) * v, `rgba(143,211,255,${0.35 * v})`); ctx.shadowBlur = 0;
+      linha((r.forte ? 3.4 : 2) * v + 0.5, `rgba(255,250,230,${v})`);
+    }
+    if (flash > 0) { ctx.fillStyle = `rgba(220,236,255,${flash * 0.16})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 420); }
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+  setTimeout(() => raio(estreito() ? W * 0.5 : W * 0.72, H * 0.45, true), 700);
+
+  // ---------- topo, contadores
+  const topo = document.getElementById("topo");
+  addEventListener("scroll", () => topo.classList.toggle("rolou", scrollY > 30), { passive: true });
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const fim = +e.target.dataset.conta, suf = e.target.dataset.sufixo || "", t0 = performance.now();
+    const passo = (t) => { const k = Math.min(1, (t - t0) / 1400); e.target.textContent = Math.round(fim * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(passo); };
+    calmo ? (e.target.textContent = fim + suf) : requestAnimationFrame(passo);
+  }), { threshold: 0.6 });
+  document.querySelectorAll("[data-conta]").forEach((el) => io.observe(el));
+
+  // ---------- simulador (mesma conta do Zeus)
+  const est = { site: "nenhum", tel: "cel" };
+  const SERV = [
+    { nome: "Site profissional", preco_min: 1500, preco_max: 3500, sinais: { SEM_SITE: 3, SO_REDE_SOCIAL: 3, SITE_FORA_DO_AR: 3, SITE_DESATUALIZADO: 2, SEM_MOBILE: 2, SITE_LENTO: 1, SEM_HTTPS: 1 } },
+    { nome: "Landing page de conversão", preco_min: 800, preco_max: 1800, sinais: { SEM_SITE: 2, SO_REDE_SOCIAL: 2, SEM_WHATSAPP: 2, SEM_FORMULARIO: 1, BOA_REPUTACAO: 1 } },
+    { nome: "Gestão de tráfego pago", preco_min: 900, preco_max: 2500, recorrente: true, sinais: { SEM_PIXEL: 1, SEM_GOOGLE_ADS: 1, BOA_REPUTACAO: 2, MUITAS_AVALIACOES: 2 } },
+    { nome: "Rastreamento e pixel", preco_min: 400, preco_max: 900, sinais: { SEM_PIXEL: 2, SEM_ANALYTICS: 1 } },
+  ];
+  const sAv = document.getElementById("sAv"), sNota = document.getElementById("sNota");
+  let mostrado = 0;
+  function calcular() {
+    const f = { nenhum: null, insta: { url: "x", rede_social: "Instagram" }, fora: { url: "x", erro: "DNS" },
+      velho: { url: "x", https: false, mobile: false, whatsapp: false, formulario: false, ms: 6200, ano: 2017 },
+      bom: { url: "x", https: true, mobile: true, whatsapp: true, formulario: true, agendamento: true, pixel_meta: false, ms: 1100, ano: 2026 } }[est.site];
+    const tel = { cel: "(96) 99111-2222", fixo: "(96) 3222-1111", sem: "" }[est.tel];
+    const d = Diag.diagnosticar({ nome: "Empresa", telefone: tel, avaliacoes: +sAv.value, nota_google: +sNota.value / 10, nicho: "clínica" }, f);
+    const lead = { ...d, nome: "Empresa", avaliacoes: +sAv.value, nota_google: +sNota.value / 10 };
+    const e = Msg.encaixes(lead, SERV)[0];
+    const temp = Msg.temperatura(d.score);
+    document.getElementById("oAv").textContent = sAv.value;
+    document.getElementById("oNota").textContent = (sNota.value / 10).toFixed(1).replace(".", ",") + "★";
+    sAv.style.setProperty("--p", (sAv.value / 4) + "%"); sNota.style.setProperty("--p", ((sNota.value - 30) / 20 * 100) + "%");
+    const n = document.getElementById("lN"); n.className = "n " + temp;
+    document.getElementById("lRot").textContent = { quente: "Quente: chama hoje", morna: "Morna: vale a conversa", fria: "Fria: deixa pra depois" }[temp];
+    document.getElementById("lOf").textContent = e && e.pct >= 50 ? `O Zeus mandaria oferecer ${e.servico.nome.toLowerCase()}${e.servico.recorrente ? " todo mês" : ""}.` : "Nenhum serviço da sua cesta encaixa forte aqui.";
+    voltAlvo = d.score;
+    const de = mostrado, ate = d.score, t0 = performance.now();
+    const anima = (t) => { const k = Math.min(1, (t - t0) / 500); mostrado = Math.round(de + (ate - de) * k); n.textContent = mostrado; if (k < 1) requestAnimationFrame(anima); };
+    calmo ? (n.textContent = mostrado = ate) : requestAnimationFrame(anima);
+  }
+  document.querySelectorAll(".opcoes").forEach((g) => g.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); est[g.dataset.campo] = b.dataset.v; calcular();
+  }));
+  sAv.addEventListener("input", calcular); sNota.addEventListener("input", calcular);
+  calcular();
+}
+</script>
+</body>
+</html>
