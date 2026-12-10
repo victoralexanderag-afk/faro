@@ -8,6 +8,8 @@
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0, dpr = 1, vivo = true, ultimo = 0, flash = 0, proxAmbiente = 1200;
     const raios = [], alvos = [], nuvens = [];
+    // brasas subindo, como de uma forja
+    const brasas = Array.from({ length: calmo ? 0 : (opc.soCeu ? 26 : 90) }, () => ({ x: Math.random(), y: Math.random(), v: 0.00004 + Math.random() * 0.00009, f: Math.random() * 6.28, t: 0.6 + Math.random() * 1.6 }));
 
     function medir() {
       const r = canvas.getBoundingClientRect();
@@ -64,20 +66,20 @@
       }
       // céu
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      if (opc.soCeu) { g.addColorStop(0, "rgba(5,6,15,0)"); g.addColorStop(1, "rgba(5,6,15,0)"); }
-      else { const h = Math.min(0.99, hz); g.addColorStop(0, "#03040b"); g.addColorStop(h - 0.01, "#121a3d"); g.addColorStop(h, "#0a0f26"); g.addColorStop(1, "#05060f"); }
+      if (opc.soCeu) { g.addColorStop(0, "rgba(10,7,6,0)"); g.addColorStop(1, "rgba(10,7,6,0)"); }
+      else { const h = Math.min(0.99, hz); g.addColorStop(0, "#070504"); g.addColorStop(h - 0.01, "#3a160a"); g.addColorStop(h, "#1a0c07"); g.addColorStop(1, "#0a0706"); }
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       // nuvens
       for (const n of nuvens) {
         n.x = (n.x + n.v * dt + 1.4) % 1.4 - 0.2;
         const rg = ctx.createRadialGradient(n.x * W, n.y * H, 0, n.x * W, n.y * H, n.r * W);
-        rg.addColorStop(0, `rgba(110,140,210,${(opc.soCeu ? 0.05 : 0.12) + flash * 0.5})`); rg.addColorStop(1, "rgba(110,140,210,0)");
+        rg.addColorStop(0, `rgba(170,80,35,${(opc.soCeu ? 0.05 : 0.12) + flash * 0.5})`); rg.addColorStop(1, "rgba(170,80,35,0)");
         ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
       }
       // cidade: grade em perspectiva
       if (!opc.soCeu) {
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(143,211,255,${0.09 + flash * 0.4})`;
+      ctx.strokeStyle = `rgba(255,122,26,${0.08 + flash * 0.35})`;
       ctx.beginPath();
       for (let i = 0; i <= 14; i++) { const a = chao(i / 14, 0), b = chao(i / 14, 1); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
       for (let j = 0; j <= 10; j++) { const a = chao(0, j / 10), b = chao(1, j / 10); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
@@ -99,20 +101,31 @@
           if (livre) { caixas.push([bx, by, w]); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillText(txt, bx, p.y + 4); }
         }
       }
+      // brasas
+      ctx.globalCompositeOperation = "lighter";
+      for (const b of brasas) {
+        b.y -= b.v * dt; b.x += Math.sin(t / 900 + b.f) * 0.00012 * dt;
+        if (b.y < -0.02) { b.y = 1.02; b.x = Math.random(); }
+        const brilho = 0.45 + 0.55 * Math.sin(t / 180 + b.f * 3);
+        ctx.fillStyle = `rgba(255,${120 + Math.round(60 * brilho)},40,${0.5 * brilho + 0.15})`;
+        ctx.fillRect(b.x * W, b.y * H, b.t, b.t);
+        ctx.fillStyle = `rgba(255,110,30,${0.06 * brilho})`; ctx.fillRect(b.x * W - 3, b.y * H - 3, 6 + b.t, 6 + b.t);
+      }
+      ctx.globalCompositeOperation = "source-over";
       // raios
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       for (let i = raios.length - 1; i >= 0; i--) {
         const r = raios[i]; r.vida -= dt / 420;
         if (r.vida <= 0) { raios.splice(i, 1); continue; }
         const a = Math.max(0, r.vida);
-        ctx.shadowColor = "#8fd3ff"; ctx.shadowBlur = 20;
-        desenharLinha(r.tronco, (6 + r.forca * 5) * a, `rgba(143,211,255,${0.35 * a})`);
+        ctx.shadowColor = "#ff8a3c"; ctx.shadowBlur = 20;
+        desenharLinha(r.tronco, (6 + r.forca * 5) * a, `rgba(255,140,60,${0.4 * a})`);
         ctx.shadowBlur = 0;
         desenharLinha(r.tronco, (2.2 + r.forca * 1.4) * a + 0.5, `rgba(255,250,225,${a})`);
-        for (const gl of r.galhos) desenharLinha(gl, 1 * a, `rgba(210,235,255,${0.7 * a})`);
+        for (const gl of r.galhos) desenharLinha(gl, 1 * a, `rgba(255,220,180,${0.7 * a})`);
       }
       // clarão
-      if (flash > 0) { ctx.fillStyle = `rgba(220,236,255,${flash > 1 ? Math.min(0.85, flash - 0.6) : flash * (opc.soCeu ? 0.1 : 0.2)})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 380); }
+      if (flash > 0) { ctx.fillStyle = `rgba(255,214,170,${flash > 1 ? Math.min(0.85, flash - 0.6) : flash * (opc.soCeu ? 0.1 : 0.2)})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - dt / 380); }
       // raios de ambiente
       if (opc.ambiente && !calmo) {
         proxAmbiente -= dt;
@@ -122,7 +135,7 @@
     }
     requestAnimationFrame(quadro);
 
-    const CORES = { quente: "#f2c14e", morna: "#8fd3ff", fria: "#4c5674" };
+    const CORES = { quente: "#ff7a1a", morna: "#9fc9d9", fria: "#5b4f45" };
     return {
       // cai um raio em um ponto do chão (px,py em 0..1); tipo = quente|morna|fria
       atingir(px, py, tipo, nome) {

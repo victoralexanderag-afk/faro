@@ -33,7 +33,7 @@
     raio: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h5.5L9 22l9-12.5h-5.6z"/></svg>',
     lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   };
-  const ZRAIO = '<svg viewBox="6 6 52 52" aria-hidden="true"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#c88a1e"/></linearGradient></defs><path d="M6 6H58V17L37 30H49L22 47H58V58H6V47L27 34H15L39 17H6Z" fill="url(#zg)"/></svg>';
+  const ZRAIO = '<svg viewBox="6 6 52 52" aria-hidden="true"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#b8360f"/></linearGradient></defs><path d="M6 6H58V17L37 30H49L22 47H58V58H6V47L27 34H15L39 17H6Z" fill="url(#zg)"/></svg>';
   const LOGO = `<span class="palavra" aria-label="Zeus">${ZRAIO}<span aria-hidden="true">EUS</span></span>`;
 
   // ------------------------------------------------------------------ estado
