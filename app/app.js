@@ -30,9 +30,10 @@
     mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     copia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
     gira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
+    raio: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h5.5L9 22l9-12.5h-5.6z"/></svg>',
     lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   };
-  const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#c6f432" stroke-width="3.5" stroke-opacity=".35"/><path d="M36 6 16 36h13l-4 22 23-32H34l4-20z" fill="#c6f432"/><circle cx="50" cy="14" r="4" fill="#ff6a3d"/></svg>';
+  const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 4 12 37h16l-5 23 30-35H36l5-21z" fill="#ffe14d" stroke="#14171e" stroke-width="3" stroke-linejoin="round"/></svg>';
 
   // ------------------------------------------------------------------ estado
   const E = {
@@ -63,19 +64,19 @@
 
   const tempo = (l) => M.temperatura(l.score);
   const valor = (l) => M.valorEstimado(l, E.servicos);
-  const ctxMsg = () => ({ assinatura: E.org?.assinatura, agencia: E.org?.nome, servicos: E.servicos });
+  const ctxMsg = () => ({ assinatura: E.org?.assinatura, agencia: /^minha agência$/i.test(E.org?.nome || "") ? "" : E.org?.nome, servicos: E.servicos });
 
   // -------------------------------------------------------------- login
   async function telaEntrada() {
     raiz.innerHTML = `
       <main class="entrada">
         <section class="arte" aria-hidden="true">
-          <div class="radar">${pontosFixos()}<div class="feixe"></div><div class="centro"></div></div>
-          <div class="frase"><h1>Encontre quem <em>precisa de você</em> antes da concorrência.</h1>
+          <canvas id="ceuLogin"></canvas>
+          <div class="frase"><h1>Encontre quem precisa de você</h1>
           <p>O Zeus varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p></div>
         </section>
         <form id="fEntrar" novalidate>
-          <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>PROSPECÇÃO COM AUDITORIA</small></span></a>
+          <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>Prospecção com auditoria</small></span></a>
           <h2>Entrar</h2>
           ${API.demo ? `<p class="demo-aviso">Modo demonstração: as empresas são fictícias e tudo fica salvo só neste navegador. Entre com qualquer e-mail.</p>` : ""}
           <label class="campo"><span>E-mail</span><input class="ent" type="email" name="email" autocomplete="username" required></label>
@@ -84,6 +85,9 @@
           <button class="btn prin" type="submit">Entrar</button>
         </form>
       </main>`;
+    E.ceu?.parar(); E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: 0.5 });
+    [[.62,.3,"quente","Clínica com 4,9★ e sem site"],[.78,.55,"morna"],[.58,.72,"quente","Ótica com site fora do ar"],[.9,.25,"fria"],[.72,.12,"morna"]]
+      .forEach(([x, y, t, n], i) => setTimeout(() => E.ceu?.atingir(x, y, t, n), 700 + i * 900));
     $("#fEntrar").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const fd = new FormData(ev.target), b = ev.target.querySelector("button");
@@ -95,9 +99,14 @@
     });
   }
 
-  function pontosFixos() {
-    const p = [[30, 28, "quente"], [68, 36, "morna"], [58, 70, "quente"], [24, 62, "fria"], [78, 58, "fria"], [42, 82, "morna"], [72, 22, "fria"]];
-    return p.map(([x, y, c], i) => `<span class="ponto ${c}" style="left:${x}%;top:${y}%;animation-delay:${0.3 + i * 0.35}s"></span>`).join("");
+  function volt(score, extra) {
+    const t = M.temperatura(score), n = score >= 70 ? 3 : score >= 50 ? 2 : 1;
+    return `<div class="volt ${t} ${extra || ""}" title="Voltagem ${score} de 100"><b>${score}</b><span class="pilha" aria-hidden="true">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span></div>`;
+  }
+
+  function pilhaMeta(feito, meta) {
+    const n = Math.min(meta, 12);
+    return `<span class="pilha" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < Math.round(feito / meta * n) ? "on" : ""}"></i>`).join("")}</span>`;
   }
 
   // -------------------------------------------------------------- moldura
@@ -114,18 +123,18 @@
     const quentesNovas = E.leads.filter((l) => l.score >= 70 && l.etapa === "nova").length;
     const meta = E.org?.meta_diaria || 5;
     const nav = (cls) => ROTAS.map(([k, nome, href]) => `<a href="${href}" ${r === k ? 'aria-current="page"' : ""}>${I[k]}<span>${cls ? CURTO[k] : nome}</span>${k === "leads" && quentesNovas ? `<span class="bolha">${quentesNovas}</span>` : ""}</a>`).join("");
+    E.ceu?.parar(); E.ceu = null;
     raiz.innerHTML = `
       <div class="app">
-        <aside class="lado">
+        <header class="ceu"><div class="ceu-dentro">
           <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>${esc(E.org?.nome || "")}</small></span></a>
           <nav class="nav" aria-label="Principal">${nav(false)}</nav>
-          <div class="lado-pe">
-            ${API.demo ? `<p class="demo-aviso">Demonstração: empresas fictícias.</p>` : ""}
-            <div class="meta-mini"><p>Contatos hoje</p><b>${E.contatos}<small style="font-size:14px;color:var(--suave)"> / ${meta}</small></b>
-              <div class="barra"><i style="--p:${Math.min(100, (E.contatos / meta) * 100)}%"></i></div></div>
-            <button class="btn prin" data-acao="varrer">${I.mais} Nova varredura</button>
+          <div class="ceu-fim">
+            ${API.demo ? `<span class="demo-tag">Demonstração</span>` : ""}
+            <div class="carga" title="Contatos de hoje"><span>Hoje</span><b id="cargaN">${E.contatos}/${meta}</b><span id="cargaP">${pilhaMeta(E.contatos, meta)}</span></div>
+            <button class="btn raio" data-acao="varrer">${I.raio} Nova varredura</button>
           </div>
-        </aside>
+        </div></header>
         <main class="palco" id="palco"></main>
         <nav class="nav-baixo" aria-label="Principal">${nav(true)}</nav>
       </div>`;
@@ -160,7 +169,7 @@
     const conta = (fn) => E.leads.filter(fn).length;
     const pipeline = ativos.reduce((a, l) => a + valor(l), 0);
     const chips = [
-      ["todos", "Todos", E.leads.length], ["quentes", "🔥 Quentes", conta((l) => l.score >= 70)],
+      ["todos", "Todos", E.leads.length], ["quentes", "Quentes", conta((l) => l.score >= 70)],
       ["sem_site", "Sem site", conta((l) => ["sem_site", "so_rede"].includes(l.situacao))], ["fora_do_ar", "Fora do ar", conta((l) => l.situacao === "fora_do_ar")],
       ["refazer", "Pra refazer", conta((l) => l.situacao === "refazer")], ["ok", "Site ok", conta((l) => l.situacao === "ok")],
     ];
@@ -187,7 +196,7 @@
         </select>
       </section>
       <section class="grade" id="grade"></section>` : vazioLeads()}`;
-    if (!E.leads.length) return;
+    if (!E.leads.length) return ligarVazio();
     $("#fEtapa").value = E.f.etapa;
     desenharGrade();
     $$("[data-sit]", p).forEach((b) => b.onclick = () => { E.f.sit = b.dataset.sit; $$("[data-sit]", p).forEach((x) => x.setAttribute("aria-pressed", x === b)); desenharGrade(); });
@@ -197,11 +206,16 @@
     $("#fOrdem").onchange = (e) => { E.f.ordem = e.target.value; desenharGrade(); };
   }
 
+  function ligarVazio() {
+    const cv = $("#ceuVazio"); if (!cv) return;
+    E.ceu?.parar(); E.ceu = Tempestade(cv, { ambiente: true, horizonte: 0.45 });
+  }
+
   function vazioLeads() {
     return `<section class="vazio">
-      <div class="radar radar-mini" style="--t:140px"><div class="feixe"></div><div class="centro"></div></div>
-      <h2>Seu radar está vazio</h2>
-      <p>Escolha um nicho e uma cidade. Em um ou dois minutos o Zeus traz as empresas, audita cada site e diz por onde começar.</p>
+      <canvas id="ceuVazio"></canvas>
+      <h2>Céu limpo por enquanto</h2>
+      <p>Escolha um nicho e uma cidade. Em menos de um minuto o Zeus traz as empresas, audita cada site e diz por onde começar.</p>
       <button class="btn prin" data-acao="varrer">${I.mais} Fazer a primeira varredura</button></section>`;
   }
 
@@ -209,7 +223,7 @@
     const g = $("#grade"); if (!g) return;
     const lista = filtrarLeads();
     if (!lista.length) { g.innerHTML = `<p class="vazio" style="grid-column:1/-1">Nada com esses filtros.</p>`; return; }
-    g.innerHTML = lista.slice(0, 300).map((l, i) => cardLead(l, i)).join("");
+    g.innerHTML = lista.slice(0, 300).map((l) => cardLead(l)).join("");
   }
 
   function seloSituacao(l) {
@@ -218,17 +232,15 @@
     return `<span class="selo ${s.cor}">${esc(rotulo)}</span>`;
   }
 
-  function cardLead(l, i) {
+  function cardLead(l) {
     const t = tempo(l), fit = M.encaixes(l, E.servicos)[0], v = valor(l);
     const provas = (l.auditoria?.provas || []).filter((x) => !/★/.test(x)).slice(0, 3);
-    return `<article class="card t-${t}" style="animation-delay:${Math.min(i, 12) * 30}ms">
-      <div class="card-topo">
-        <div class="anel ${t}" style="--p:${l.score}" title="Nota ${l.score} de 100"><b>${l.score}</b></div>
-        <div><h3>${esc(l.nome)}</h3><p class="sub">${esc(l.categoria || l.nicho || "")}${l.avaliacoes ? ` · ${nota(l.nota_google)}★ (${l.avaliacoes})` : ""}</p></div>
-      </div>
-      <div class="selos">${seloSituacao(l)}${l.etapa !== "nova" ? `<span class="selo etapa">${ETAPA_NOME[l.etapa]}</span>` : ""}${!l.telefone ? `<span class="selo">Sem telefone</span>` : M.ehCelular(l.telefone) ? "" : `<span class="selo">Fixo</span>`}</div>
-      ${provas.length ? `<ul class="provas">${provas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      ${fit && fit.pct >= 50 ? `<div class="encaixe"><span>Ofereça <b>${esc(fit.servico.nome)}</b></span><span class="valor">${v ? reais(v) : ""}</span></div>` : ""}
+    return `<article class="card t-${t}">
+      ${volt(l.score)}
+      <div class="nome"><h3>${esc(l.nome)}</h3><p class="sub">${esc(l.categoria || l.nicho || "")}${l.avaliacoes ? `, ${nota(l.nota_google)}★ em ${l.avaliacoes} avaliações` : ""}</p>
+        <div class="selos">${seloSituacao(l)}${l.etapa !== "nova" ? `<span class="selo etapa">${ETAPA_NOME[l.etapa]}</span>` : ""}${!l.telefone ? `<span class="selo">Sem telefone</span>` : M.ehCelular(l.telefone) ? "" : `<span class="selo">Telefone fixo</span>`}</div></div>
+      <ul class="provas">${provas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="encaixe">${fit && fit.pct >= 50 ? `<span>Ofereça <b>${esc(fit.servico.nome)}</b></span><span class="valor">${v ? reais(v) : ""}</span>` : `<span>Sem oferta clara</span>`}</div>
       <div class="acoes">
         <button class="btn" data-raio="${l.id}">Raio-X</button>
         ${l.telefone ? `<button class="btn zap" data-zap="${l.id}">${I.zap} WhatsApp</button>` : `<a class="btn" href="${esc(l.maps_url)}" target="_blank" rel="noopener">Ver no Maps</a>`}
@@ -261,7 +273,7 @@
     const abas = [["mensagem", "Mensagem"], ["diagnostico", "Diagnóstico"], ["servicos", "O que vender"], ["negociacao", "Negociação"]];
     g.innerHTML = `
       <header class="g-topo">
-        <div class="anel grande ${t}" style="--p:${l.score}"><b>${l.score}</b></div>
+        ${volt(l.score, "grande")}
         <div style="min-width:0">
           <h2>${esc(l.nome)}</h2>
           <p class="sub">${esc(l.endereco || l.site || "")}</p>
@@ -360,7 +372,7 @@
         const novo = await tenta(() => API.salvarLead(l.id, { etapa, valor: v === "" ? null : +v, notas: $("#nNotas").value }));
         Object.assign(l, novo);
         if (antes !== etapa) await API.evento(l.id, "etapa", `${ETAPA_NOME[antes]} → ${ETAPA_NOME[etapa]}`).catch(() => {});
-        toast(etapa === "ganha" && antes !== "ganha" ? "Fechou! 🏆" : "Salvo.");
+        toast(etapa === "ganha" && antes !== "ganha" ? "Fechou!" : "Salvo.");
         desenharGaveta(); refrescarFundo();
       };
       API.eventos(l.id).then((ev) => {
@@ -383,7 +395,7 @@
       Object.assign(l, await API.salvarLead(l.id, p));
       await API.evento(l.id, "whatsapp", texto);
       E.contatos++;
-      toast(E.contatos === (E.org?.meta_diaria || 5) ? "Meta do dia batida! 🎯" : "Marcado como contatado.");
+      toast(E.contatos === (E.org?.meta_diaria || 5) ? "Meta do dia batida!" : "Marcado como contatado.");
     } catch (e) { toast(e.message); }
     refrescarFundo();
   }
@@ -396,9 +408,10 @@
   }
 
   function atualizarLado() {
-    const meta = E.org?.meta_diaria || 5, mm = $(".meta-mini");
-    if (mm) { mm.querySelector("b").firstChild.textContent = E.contatos; mm.querySelector(".barra i").style.setProperty("--p", Math.min(100, (E.contatos / meta) * 100) + "%"); }
+    const meta = E.org?.meta_diaria || 5;
+    if ($("#cargaN")) { $("#cargaN").textContent = `${E.contatos}/${meta}`; $("#cargaP").innerHTML = pilhaMeta(E.contatos, meta); }
   }
+
 
   // ------------------------------------------------------------- rotina
   function proximoDaRotina() {
@@ -415,8 +428,7 @@
       <div class="rotina">
         <section id="rotCard"></section>
         <aside class="rot-lado">
-          <div class="meta-grande"><p class="sub">Contatos hoje</p><b>${E.contatos}<small style="font-size:22px;color:var(--suave)">/${meta}</small></b>
-            <div class="barra"><i style="--p:${Math.min(100, (E.contatos / meta) * 100)}%"></i></div></div>
+          <div class="meta-grande"><p class="sub">Contatos hoje</p><b>${E.contatos}<small>/${meta}</small></b>${pilhaMeta(E.contatos, meta)}</div>
           <div class="painel"><p class="sub">Na fila com telefone</p><b class="num" style="font-size:28px">${restantes}</b>
             <p class="sub" style="font-size:13px">A fila começa pelos celulares de nota mais alta.</p></div>
         </aside>
@@ -427,7 +439,7 @@
       return;
     }
     if (feito && !E.rotinaExtra) {
-      c.innerHTML = `<div class="rot-card festa"><div class="trofeu" aria-hidden="true">🎯</div><h2>Meta do dia batida</h2><p class="sub">${E.contatos} empresas abordadas hoje. Agora é responder quem chamar de volta.</p>
+      c.innerHTML = `<div class="rot-card festa"><div class="trofeu" aria-hidden="true"></div><h2>Meta do dia batida</h2><p class="sub">${E.contatos} empresas abordadas hoje. Agora é responder quem chamar de volta.</p>
         <button class="btn" data-mais-um>Continuar mesmo assim</button></div>`;
       $("[data-mais-um]").onclick = () => { E.rotinaExtra = true; telaRotina(p); };
       return;
@@ -435,7 +447,7 @@
     const t = tempo(l);
     E.rotTexto = M.mensagem(l, E.rotTom, E.rotVar, ctxMsg());
     c.innerHTML = `<article class="rot-card">
-      <div class="card-topo"><div class="anel grande ${t}" style="--p:${l.score}"><b>${l.score}</b></div>
+      <div class="card-topo">${volt(l.score, "grande")}
         <div><h2>${esc(l.nome)}</h2><p class="sub">${esc(l.categoria || l.nicho)}${l.avaliacoes ? ` · ${nota(l.nota_google)}★ (${l.avaliacoes})` : ""} · ${esc(l.telefone)}</p>
         <div class="selos" style="margin-top:8px">${seloSituacao(l)}</div></div></div>
       <ul class="provas">${(l.auditoria?.provas || []).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -466,8 +478,8 @@
         const soma = ls.reduce((a, l) => a + valor(l), 0);
         return `<section class="coluna" data-col="${k}"><header><h3>${n}</h3><span class="n">${ls.length}</span><span class="soma">${soma ? reais(soma) : ""}</span></header>
           <div class="lista">${ls.slice(0, k === "nova" ? 60 : 200).map((l) => `<div class="mini" draggable="true" data-id="${l.id}" data-raio="${l.id}" data-aba-ini="negociacao">
-            <b>${esc(l.nome)}</b><div class="linha"><span>${esc(M.SITUACAO[l.situacao]?.rotulo || "")}</span><span class="num" style="color:var(--${tempo(l)})">${l.score}</span></div>
-            ${valor(l) ? `<div class="linha"><span>Valor</span><span class="num" style="color:var(--faro)">${reais(valor(l))}</span></div>` : ""}</div>`).join("")}
+            <b>${esc(l.nome)}</b><div class="linha"><span>${esc(M.SITUACAO[l.situacao]?.rotulo || "")}</span><span class="num">${l.score}</span></div>
+            ${valor(l) ? `<div class="linha"><span>Valor</span><span class="num">${reais(valor(l))}</span></div>` : ""}</div>`).join("")}
             ${k === "nova" && ls.length > 60 ? `<p class="sub" style="text-align:center;font-size:12px">+${ls.length - 60} em Oportunidades</p>` : ""}</div></section>`;
       }).join("")}</div>`;
     let arrastado = null;
@@ -485,7 +497,7 @@
         const antes = l.etapa;
         Object.assign(l, await tenta(() => API.salvarLead(id, { etapa })));
         API.evento(id, "etapa", `${ETAPA_NOME[antes]} → ${ETAPA_NOME[etapa]}`).catch(() => {});
-        if (etapa === "ganha") toast("Fechou! 🏆");
+        if (etapa === "ganha") toast("Fechou!");
         telaFunil(p);
       });
     });
@@ -502,6 +514,7 @@
           <p>${new Date(v.criado).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · ${st[v.status] || v.status}${v.status === "erro" && v.erro ? ": " + esc(v.erro) : ""}</p></div>
         <div class="nums"><div><b>${v.total}</b><span>Empresas</span></div><div class="q"><b>${v.quentes}</b><span>Quentes</span></div>
           <div><button class="btn peq" data-ver-var="${v.id}">Ver leads</button></div></div></article>`).join("")}</div>` : vazioLeads()}`;
+    ligarVazio();
     $$("[data-ver-var]", p).forEach((b) => b.onclick = () => { E.f = { ...E.f, varredura: b.dataset.verVar, sit: "todos", etapa: "todas" }; location.hash = "#leads"; });
   }
 
@@ -604,12 +617,12 @@
     formVarrer();
   }
 
-  function fecharModal() { clearInterval(E.poll); $(".modal")?.remove(); if (!$(".gaveta")) document.body.style.overflow = ""; }
+  function fecharModal() { clearInterval(E.poll); E.ceuVar?.parar(); E.ceuVar = null; $(".modal")?.remove(); if (!$(".gaveta")) document.body.style.overflow = ""; }
 
   function formVarrer() {
     const c = $("#caixa"), nichoAtual = ultimo.nicho || NICHOS[0], outro = ultimo.nicho && !NICHOS.includes(ultimo.nicho);
     c.innerHTML = `
-      <div class="cab"><div><h2>Encontre quem <em>precisa de você</em></h2><p>O Zeus busca as empresas, audita cada site e dá uma nota de 0 a 100.</p></div>
+      <div class="cab"><div><h2>Nova varredura</h2><p>O Zeus busca as empresas, audita cada site e dá uma voltagem de 0 a 100 pra cada uma.</p></div>
         <button class="fecha" data-fechar-modal aria-label="Fechar">${I.x}</button></div>
       <form id="fVarrer" novalidate>
         <div class="modo" role="group" aria-label="Como buscar">
@@ -659,44 +672,61 @@
     };
   }
 
+  function hash01(t, sal) {
+    let h = 2166136261 ^ sal;
+    for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return ((h >>> 0) % 10000) / 10000;
+  }
+
   function acompanhar(id, params) {
     const c = $("#caixa");
+    c.classList.add("tempestade");
     c.innerHTML = `
-      <div class="cab"><div><h2>${params.modo === "maps" ? `Varrendo <em>${esc(params.cidade)}</em>` : "Auditando <em>sua lista</em>"}</h2>
-        <p>${params.modo === "maps" ? esc(params.nicho) + " · " + params.volume + " empresas · " + params.raio_km + " km" : "Pode fechar: a auditoria continua no servidor."}</p></div>
-        <button class="fecha" data-fechar-modal aria-label="Fechar">${I.x}</button></div>
       <div class="varrendo">
-        <div class="radar" id="radar"><div class="feixe"></div><div class="centro"></div></div>
-        <p class="etapa-txt" id="etapaTxt" aria-live="polite">Começando…</p>
-        <div class="contadores"><div><b id="cTot">0</b><span>Empresas</span></div><div><b id="cAud">0</b><span>Auditadas</span></div><div class="q"><b id="cQ">0</b><span>Quentes</span></div></div>
-        <div id="fimVarrer"></div>
+        <canvas id="ceuVarredura"></canvas>
+        <div class="hud">
+          <div class="hud-topo">
+            <div><h2>${params.modo === "maps" ? `Tempestade sobre ${esc(params.cidade)}` : "Auditando sua lista"}</h2>
+              <p>${params.modo === "maps" ? `${esc(params.nicho)}, ${params.volume} empresas num raio de ${params.raio_km} km` : "Pode fechar: a auditoria continua no servidor."}</p></div>
+            <button class="fecha" data-fechar-modal aria-label="Fechar">${I.x}</button>
+          </div>
+          <div class="hud-base">
+            <div>
+              <p class="etapa-txt" id="etapaTxt" aria-live="polite">Formando a tempestade</p>
+              <div class="contadores"><div><b id="cTot">0</b><span>Empresas</span></div><div><b id="cAud">0</b><span>Auditadas</span></div><div class="q"><b id="cQ">0</b><span>Quentes</span></div></div>
+            </div>
+            <div id="fimVarrer"></div>
+          </div>
+        </div>
       </div>`;
-    const vistos = new Set();
+    E.ceuVar?.parar();
+    const ceu = E.ceuVar = Tempestade($("#ceuVarredura"), { ambiente: true, horizonte: 0.38 });
+    const vistos = new Set(), fila = [];
+    const soltar = setInterval(() => {
+      const l = fila.shift(); if (!l) return;
+      const t = tempo(l);
+      // quentes caem mais perto de quem olha; frias ficam no fundo
+      const py = t === "quente" ? 0.4 + hash01(l.id, 2) * 0.32 : t === "morna" ? 0.22 + hash01(l.id, 2) * 0.4 : 0.04 + hash01(l.id, 2) * 0.45;
+      ceu.atingir(0.08 + hash01(l.id, 1) * 0.84, py, t, M.nomeCurto(l.nome));
+    }, 280);
     const tique = async () => {
       let v; try { v = await API.varredura(id); } catch { return; }
       if (!v) return;
-      $("#etapaTxt").textContent = v.status === "erro" ? "Deu erro: " + (v.erro || "") : v.etapa;
+      $("#etapaTxt").textContent = v.status === "erro" ? "Deu erro: " + (v.erro || "") : v.status === "buscando" ? "Procurando no Google Maps" : v.status === "pronta" ? "Tempestade concluída" : v.etapa;
       $("#cTot").textContent = v.total; $("#cAud").textContent = v.auditadas; $("#cQ").textContent = v.quentes;
       try {
         const novos = (await API.leads()).filter((l) => l.varredura_id === id && !vistos.has(l.id));
-        const r = $("#radar");
-        novos.forEach((l) => {
-          vistos.add(l.id);
-          const ang = Math.random() * Math.PI * 2, dist = 12 + (1 - l.score / 100) * 34 + Math.random() * 6;
-          const s = document.createElement("span"); s.className = "ponto " + tempo(l);
-          s.style.left = 50 + Math.cos(ang) * dist + "%"; s.style.top = 50 + Math.sin(ang) * dist + "%"; s.title = l.nome;
-          r?.appendChild(s);
-        });
+        novos.forEach((l) => { vistos.add(l.id); fila.push(l); });
       } catch { /* segue */ }
       if (v.status === "pronta" || v.status === "erro") {
-        clearInterval(E.poll); $("#radar")?.classList.add("parado");
+        clearInterval(E.poll); setTimeout(() => { clearInterval(soltar); ceu.acalmar(); }, 280 * (fila.length + 2));
         await carregar();
         $("#fimVarrer").innerHTML = v.status === "pronta"
-          ? `<button class="btn prin" style="min-height:52px;padding:0 32px" data-ver-res>Ver ${v.quentes ? v.quentes + " quentes" : "resultados"}</button>`
+          ? `<button class="btn raio" style="min-height:56px;padding:0 32px;font-size:16px" data-ver-res>${I.raio} Ver ${v.quentes ? (v.quentes === 1 ? "a quente" : `as ${v.quentes} quentes`) : "resultados"}</button>`
           : `<button class="btn" data-tentar>Tentar de novo</button>`;
         const vr = $("[data-ver-res]");
         if (vr) vr.onclick = () => { E.f = { ...E.f, varredura: id, sit: v.quentes ? "quentes" : "todos", etapa: "ativas" }; fecharModal(); location.hash = "#leads"; moldura(); };
-        const tn = $("[data-tentar]"); if (tn) tn.onclick = formVarrer;
+        const tn = $("[data-tentar]"); if (tn) tn.onclick = () => { c.classList.remove("tempestade"); ceu.parar(); formVarrer(); };
       }
     };
     clearInterval(E.poll); E.poll = setInterval(tique, 1500); tique();
