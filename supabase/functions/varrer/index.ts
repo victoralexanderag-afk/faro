@@ -213,6 +213,52 @@ export async function buscarMaps(chave: string, db: any, nicho: string, cidade: 
   return out.slice(0, volume);
 }
 
+// ---------------------------------------------------------------------------
+// Prévia: fotos, avaliações e horário reais do Google, buscados quando a prévia abre.
+// Guarda por 6 horas pra não pagar de novo a cada recarga. Tetos mensais seguram o grátis.
+// ---------------------------------------------------------------------------
+const TETO_MES = { detalhes: 900, fotos: 900 };
+
+async function gastarMes(db: any, sku: "detalhes" | "fotos", qtd: number) {
+  const { data } = await db.rpc("gastar_mes", { sku, qtd, limite: TETO_MES[sku] });
+  return !!data;
+}
+
+async function previaExtra(db: any, slug: string) {
+  if (!/^[a-z0-9]{6,20}$/.test(slug)) return json({ erro: "código inválido" }, 400);
+  const { data: pv } = await db.from("previas").select("slug, lead_id, extra, extra_em").eq("slug", slug).maybeSingle();
+  if (!pv) return json({ erro: "não encontrada" }, 404);
+  if (pv.extra && pv.extra_em && Date.now() - new Date(pv.extra_em).getTime() < 6 * 3600e3) return json(pv.extra);
+  const { data: lead } = await db.from("leads").select("place_id").eq("id", pv.lead_id).maybeSingle();
+  const chave = Deno.env.get("GOOGLE_MAPS_KEY") || "";
+  if (!lead?.place_id || !chave || !(await gastarMes(db, "detalhes", 1))) return json({ fotos: [], avaliacoes: [], horario: [] });
+  const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(lead.place_id)}?languageCode=pt-BR&regionCode=BR`, {
+    headers: { "X-Goog-Api-Key": chave, "X-Goog-FieldMask": "photos,reviews,regularOpeningHours,editorialSummary,googleMapsUri" },
+  });
+  const p = await r.json().catch(() => ({}));
+  if (!r.ok) return json({ fotos: [], avaliacoes: [], horario: [] });
+  const nomes = (p.photos || []).slice(0, 4).map((f: any) => f.name);
+  const fotos: { url: string; autor: string }[] = [];
+  if (nomes.length && (await gastarMes(db, "fotos", nomes.length))) {
+    await Promise.all(nomes.map(async (n: string, i: number) => {
+      const m = await fetch(`https://places.googleapis.com/v1/${n}/media?maxWidthPx=1600&skipHttpRedirect=true`, { headers: { "X-Goog-Api-Key": chave } });
+      const j = await m.json().catch(() => ({}));
+      if (j.photoUri) fotos[i] = { url: j.photoUri, autor: p.photos[i]?.authorAttributions?.[0]?.displayName || "" };
+    }));
+  }
+  const avaliacoes = (p.reviews || []).filter((v: any) => (v.rating || 0) >= 4 && (v.text?.text || v.originalText?.text)).slice(0, 5).map((v: any) => ({
+    autor: v.authorAttribution?.displayName || "Cliente", foto: v.authorAttribution?.photoUri || "", link: v.authorAttribution?.uri || "",
+    nota: v.rating, texto: (v.text?.text || v.originalText?.text || "").slice(0, 420), quando: v.relativePublishTimeDescription || "",
+  }));
+  const extra = {
+    fotos: fotos.filter(Boolean), avaliacoes,
+    horario: p.regularOpeningHours?.weekdayDescriptions || [],
+    resumo: p.editorialSummary?.text || "", maps: p.googleMapsUri || "",
+  };
+  await db.from("previas").update({ extra, extra_em: new Date().toISOString() }).eq("slug", slug);
+  return json(extra);
+}
+
 function codigo() {
   const a = "abcdefghjkmnpqrstuvwxyz23456789";
   return Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => a[b % a.length]).join("");
@@ -305,6 +351,7 @@ async function atender(req: Request): Promise<Response> {
   const db = createClient(url, chaveServ, { auth: { persistSession: false } });
   const b0 = await req.clone().json().catch(() => ({}));
   if (b0.modo === "agendado") return await agendado(db, b0.ficha);
+  if (b0.modo === "previa") return await previaExtra(db, String(b0.slug || ""));
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(token);
   if (!u?.user) return json({ erro: "Faça login de novo." }, 401);

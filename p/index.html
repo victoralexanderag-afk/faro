@@ -2,100 +2,172 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Prévia do site</title>
+<link rel="preload" href="fontes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:CZ;src:url(../app/fontes/cinzel-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:AS;src:url(../app/fontes/alegreya-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:AS;src:url(../app/fontes/alegreya-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:AS;src:url(../app/fontes/alegreya-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:IS;src:url(fontes/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:IS;font-style:italic;src:url(fontes/instrument-serif-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MR;font-weight:400;src:url(fontes/manrope-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MR;font-weight:500;src:url(fontes/manrope-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MR;font-weight:600;src:url(fontes/manrope-latin-600-normal.woff2) format("woff2");font-display:swap}
 :root{
-  --fundo:#f3efe6; --tinta:#10192b; --suave:#4c5566; --acento:#a8834a; --acento2:#d8c39a; --cartao:#fbf9f4; --linha:rgba(16,25,43,.12);
-  --t:CZ,Georgia,serif; --f:AS,system-ui,sans-serif; --e1:8px; --e2:16px; --e3:24px; --e4:32px; --e5:48px; --e6:64px; --e7:96px;
+  --papel:#f6f1ea; --papel2:#ede5da; --tinta:#211b16; --suave:#6b6157; --linha:rgba(33,27,22,.14);
+  --acento:#9a7650; --acento-claro:#cdb08a; --escuro:#1c1712; --sobre-escuro:#efe7dc;
+  --t:IS,"Times New Roman",serif; --f:MR,system-ui,sans-serif;
+  --e1:8px;--e2:16px;--e3:24px;--e4:32px;--e5:48px;--e6:64px;--e7:96px;--e8:128px;
+  --largura:1200px;
 }
-body.saude{--fundo:#f4f8f7;--tinta:#0d3b3a;--suave:#4a6463;--acento:#2f8f7f;--acento2:#a9dccf;--cartao:#ffffff;--linha:rgba(13,59,58,.12);--t:AS,system-ui,sans-serif}
-body.geral{--fundo:#f5f1ec;--tinta:#22201d;--suave:#5f5a53;--acento:#c0562b;--acento2:#ecc3a8;--cartao:#fffdfa;--linha:rgba(34,32,29,.12);--t:AS,system-ui,sans-serif}
+body.saude{--papel:#f3f5f2;--papel2:#e4ebe5;--tinta:#18231f;--suave:#56645e;--linha:rgba(24,35,31,.13);--acento:#3f7a68;--acento-claro:#a6cbbd;--escuro:#14201c;--sobre-escuro:#e6efe9}
+body.geral{--papel:#f5f0e8;--papel2:#ebe2d4;--tinta:#22201c;--suave:#655d53;--linha:rgba(34,32,28,.13);--acento:#a8582e;--acento-claro:#e0b394;--escuro:#1d1a16;--sobre-escuro:#f0e8dc}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--fundo);color:var(--tinta);font:400 17px/1.6 var(--f);-webkit-font-smoothing:antialiased;padding-bottom:88px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--papel);color:var(--tinta);font:400 17px/1.65 var(--f);-webkit-font-smoothing:antialiased;padding-bottom:84px}
+img{display:block;max-width:100%}
 a{color:inherit}
-.faixa{background:var(--tinta);color:var(--fundo);font-size:13.5px;text-align:center;padding:var(--e1) var(--e2)}
-.miolo{max-width:1120px;margin:0 auto;padding:0 var(--e3)}
-nav.topo{display:flex;justify-content:space-between;align-items:center;padding:var(--e3) 0}
-nav.topo .marca{font:700 18px/1.2 var(--t);letter-spacing:.02em}
-nav.topo .links{display:flex;gap:var(--e3);font-size:15px;color:var(--suave)}
-nav.topo .links a{text-decoration:none}
-.heroi{display:grid;grid-template-columns:1.25fr .75fr;gap:var(--e5);align-items:center;padding:var(--e6) 0 var(--e7)}
-.heroi .tipo{font-size:15px;color:var(--acento);font-weight:700}
-.heroi h1{font:700 clamp(38px,5.6vw,68px)/1.05 var(--t);margin:var(--e2) 0 var(--e3);letter-spacing:-.01em;text-wrap:balance}
-body.saude .heroi h1,body.geral .heroi h1{font-weight:700;letter-spacing:-.02em}
-.heroi p.lead{font-size:20px;color:var(--suave);max-width:34ch}
-.acoes{display:flex;gap:var(--e2);flex-wrap:wrap;margin-top:var(--e4);align-items:center}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 var(--e3);border-radius:999px;font:700 16px/1 var(--f);text-decoration:none;border:1.5px solid var(--tinta)}
-.btn.cheio{background:var(--tinta);color:var(--fundo)}
-.btn svg{width:20px;height:20px}
-.nota{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--suave)}
-.nota b{font:700 30px/1 var(--t);color:var(--tinta)}
-.estrelas{color:var(--acento);letter-spacing:2px}
-.selo{aspect-ratio:3/4;border-radius:200px 200px 24px 24px;background:var(--tinta);color:var(--acento2);display:grid;place-items:center;position:relative;overflow:hidden}
-.selo::before{content:"";position:absolute;inset:18px;border:1px solid color-mix(in srgb,var(--acento2) 45%,transparent);border-radius:182px 182px 12px 12px}
-.selo span{font:700 clamp(64px,9vw,120px)/1 var(--t);letter-spacing:.04em}
-.selo small{position:absolute;bottom:40px;font-size:13px;letter-spacing:.12em;color:color-mix(in srgb,var(--acento2) 80%,transparent)}
-body.saude .selo{border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,var(--acento2),var(--acento) 70%);color:#fff}
-body.saude .selo::before{border-radius:50%;border-color:rgba(255,255,255,.45)}
-body.geral .selo{border-radius:24px;aspect-ratio:1;background:var(--acento);color:var(--fundo)}
-body.geral .selo::before{border-radius:12px;border-color:rgba(255,255,255,.4)}
-section.bloco{padding:var(--e6) 0;border-top:1px solid var(--linha)}
-section.bloco h2{font:700 clamp(28px,3.4vw,40px)/1.15 var(--t);max-width:22ch;margin-bottom:var(--e2)}
-section.bloco>.miolo>p{color:var(--suave);max-width:60ch}
-.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--e2);margin-top:var(--e4)}
-.area{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;padding:var(--e3)}
-.area h3{font:700 19px/1.3 var(--f);margin-bottom:var(--e1)}
-.area p{font-size:15px;color:var(--suave)}
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e4);margin-top:var(--e4);counter-reset:p}
-.passo{counter-increment:p;border-left:2px solid var(--acento);padding-left:var(--e2)}
-.passo::before{content:counter(p);font:700 34px/1 var(--t);color:var(--acento);display:block;margin-bottom:var(--e1)}
-.passo h3{font:700 18px/1.3 var(--f)}
-.passo p{font-size:15px;color:var(--suave);margin-top:4px}
-.local{display:grid;grid-template-columns:1fr auto;gap:var(--e3);align-items:end}
-.local address{font-style:normal;font-size:19px;max-width:40ch}
-.local .tel{display:block;margin-top:var(--e1);color:var(--suave)}
-footer.rodape{padding:var(--e4) 0;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
-.atlas{position:fixed;left:0;right:0;bottom:0;background:#0b0908;color:#efe6da;display:flex;gap:var(--e2);align-items:center;justify-content:center;flex-wrap:wrap;padding:12px var(--e2);font-size:14.5px;z-index:9;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
-.atlas b{color:#ffb070}
-.atlas a{background:linear-gradient(135deg,#ffe2a8,#ff7a1a 45%,#b8360f);color:#1a0d05;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 18px}
+em{font-style:italic;color:var(--acento)}
+.miolo{max-width:var(--largura);margin:0 auto;padding:0 var(--e3)}
+.serif{font-family:var(--t);font-weight:400;letter-spacing:-.01em}
+.choque{background:var(--escuro);color:var(--sobre-escuro);padding:var(--e3) 0}
+.choque .miolo{display:flex;gap:var(--e3);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.choque p{font:400 clamp(20px,2.4vw,26px)/1.3 var(--t);max-width:46ch}
+.choque p b{font-weight:400;color:var(--acento-claro);font-style:italic}
+.choque small{display:block;font:500 13px/1.5 var(--f);color:rgba(239,231,220,.65);margin-top:6px;max-width:70ch}
+.choque a{flex:none;border:1px solid rgba(239,231,220,.35);border-radius:999px;padding:12px 22px;font:600 14px var(--f);text-decoration:none}
+nav{display:flex;align-items:center;justify-content:space-between;gap:var(--e2);padding:var(--e3) 0;border-bottom:1px solid var(--linha)}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mono{flex:none;width:44px;height:44px;border:1px solid var(--acento);border-radius:50%;display:grid;place-items:center;font:400 19px var(--t);color:var(--acento)}
+.marca span{font:600 15px/1.2 var(--f);letter-spacing:.01em;max-width:28ch}
+nav .links{display:flex;gap:var(--e4);font:500 15px var(--f);color:var(--suave)}
+nav .links a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:600 15px var(--f);text-decoration:none;border:1px solid var(--tinta);transition:transform .2s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.cheio{background:var(--tinta);color:var(--papel)}
+.btn svg{width:19px;height:19px}
+.heroi{display:grid;grid-template-columns:1.15fr .85fr;gap:var(--e6);align-items:center;padding:var(--e5) 0 var(--e7)}
+.sobretitulo{font:500 13px/1 var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--acento);margin-bottom:var(--e3)}
+.heroi h1{font:400 clamp(50px,6.4vw,92px)/.95 var(--t);letter-spacing:-.025em}
+.heroi .lead{font-size:19px;color:var(--suave);max-width:40ch;margin:var(--e4) 0 var(--e5)}
+.heroi .acoes{display:flex;gap:var(--e3);align-items:center;flex-wrap:wrap}
+.nota{display:flex;align-items:center;gap:14px}
+.nota b{font:400 46px/1 var(--t)}
+.nota span{font-size:14px;color:var(--suave);line-height:1.35}
+.estrelas{color:var(--acento);letter-spacing:3px;font-size:14px}
+.arco{position:relative;aspect-ratio:4/5;max-height:72vh;justify-self:end;width:100%;border-radius:999px 999px 0 0;overflow:hidden;background:var(--papel2)}
+.arco img,.sobre .foto img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.02)}
+.sem-foto{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 20%,var(--acento-claro),var(--acento) 70%,var(--escuro))}
+.sem-foto span{font:400 clamp(90px,12vw,160px)/1 var(--t);color:var(--papel);font-style:italic}
+.credito{position:absolute;right:14px;bottom:12px;font:500 11px var(--f);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.numeros div{padding:var(--e4) var(--e3)}
+.numeros div+div{border-left:1px solid var(--linha)}
+.numeros b{display:block;font:400 44px/1.05 var(--t)}
+.numeros span{font-size:14px;color:var(--suave)}
+section{padding:var(--e8) 0}
+.cab{display:grid;grid-template-columns:1fr 1fr;gap:var(--e5);align-items:end;margin-bottom:var(--e6)}
+.cab h2{font:400 clamp(40px,5vw,68px)/1 var(--t);letter-spacing:-.02em}
+.cab p{color:var(--suave);max-width:46ch}
+.areas{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--linha)}
+.area{padding:var(--e5) var(--e4) var(--e5) 0;border-bottom:1px solid var(--linha)}
+.area:nth-child(odd){border-right:1px solid var(--linha)}
+.area:nth-child(even){padding-left:var(--e4)}
+.area h3{font:400 34px/1.1 var(--t);margin-bottom:var(--e2)}
+.area p{color:var(--suave);max-width:40ch}
+.sobre{background:var(--papel2)}
+.sobre .grade{display:grid;grid-template-columns:.85fr 1.15fr;gap:var(--e7);align-items:center}
+.sobre .foto{aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--papel);position:relative}
+.sobre blockquote{font:400 clamp(32px,3.6vw,48px)/1.1 var(--t);letter-spacing:-.015em;margin-bottom:var(--e4)}
+.sobre p{color:var(--suave);max-width:48ch;margin-bottom:var(--e2)}
+.depo{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e3)}
+.depo article{background:color-mix(in srgb,var(--papel) 40%,#fff);border:1px solid var(--linha);border-radius:4px;padding:var(--e4);display:flex;flex-direction:column;gap:var(--e3)}
+.depo q{font:400 22px/1.35 var(--t);quotes:"“" "”"}
+.depo footer{display:flex;align-items:center;gap:12px;margin-top:auto;font-size:14px}
+.depo footer img,.depo footer .ini{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--papel2);display:grid;place-items:center;font:600 14px var(--f);color:var(--acento)}
+.depo footer a{text-decoration:none;font-weight:600}
+.depo footer small{display:block;color:var(--suave);font-size:12.5px}
+.galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);margin-top:var(--e5)}
+.galeria img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:4px;filter:saturate(.85)}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e5);counter-reset:p}
+.passo{counter-increment:p;border-top:1px solid var(--tinta);padding-top:var(--e3)}
+.passo::before{content:"0" counter(p);font:400 18px var(--t);color:var(--acento);display:block;margin-bottom:var(--e3)}
+.passo h3{font:400 30px/1.1 var(--t);margin-bottom:var(--e1)}
+.passo p{color:var(--suave)}
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--linha)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:var(--e3);padding:var(--e4) 0;font:400 28px/1.2 var(--t)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 30px/1 var(--f);color:var(--acento);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 var(--e4);color:var(--suave);max-width:60ch}
+.contato{background:var(--escuro);color:var(--sobre-escuro)}
+.contato .grade{display:grid;grid-template-columns:1fr 1fr;gap:var(--e6)}
+.contato h2{font:400 clamp(44px,5.4vw,76px)/1 var(--t);letter-spacing:-.02em;margin-bottom:var(--e4)}
+.contato em{color:var(--acento-claro)}
+.contato address{font-style:normal;color:rgba(239,231,220,.75);margin-bottom:var(--e4)}
+.contato .btn{border-color:var(--sobre-escuro)}
+.contato .btn.cheio{background:var(--sobre-escuro);color:var(--escuro)}
+.horario{list-style:none;margin:var(--e4) 0 0;font-size:15px;color:rgba(239,231,220,.75)}
+.horario li{display:flex;justify-content:space-between;gap:var(--e2);padding:8px 0;border-bottom:1px solid rgba(239,231,220,.12)}
+.mapa{border-radius:4px;overflow:hidden;min-height:380px;background:#2a231c}
+.mapa iframe{width:100%;height:100%;min-height:380px;border:0;filter:grayscale(.4) contrast(1.05)}
+footer.rodape{background:var(--escuro);color:rgba(239,231,220,.55);font-size:13px;padding:var(--e4) 0;border-top:1px solid rgba(239,231,220,.12)}
+.zap{position:fixed;right:20px;bottom:96px;width:58px;height:58px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:8}
+.zap svg{width:28px;height:28px}
+.atlas{position:fixed;left:0;right:0;bottom:0;background:#0b0908;color:#efe6da;display:flex;gap:var(--e2);align-items:center;justify-content:center;flex-wrap:wrap;padding:12px var(--e2) calc(12px + env(safe-area-inset-bottom));font:500 14px var(--f);z-index:9}
+.atlas b{color:#ffb070;font-weight:600}
+.atlas .so-cel{display:none}
+.atlas a{background:linear-gradient(135deg,#ffe2a8,#ff7a1a 45%,#b8360f);color:#1a0d05;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px}
 .estado{min-height:80vh;display:grid;place-items:center;text-align:center;padding:var(--e4);color:var(--suave)}
-.estado h1{font:700 28px/1.2 var(--t);color:var(--tinta);margin-bottom:var(--e1)}
-:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
-@media (max-width:860px){
-  .heroi{grid-template-columns:1fr;padding:var(--e4) 0 var(--e5);gap:var(--e4)}
-  .selo{max-width:240px;order:-1}
-  .areas{grid-template-columns:1fr 1fr}
-  .passos{grid-template-columns:1fr;gap:var(--e3)}
-  .local{grid-template-columns:1fr}
-  nav.topo .links{display:none}
+.estado h1{font:400 40px/1.1 var(--t);color:var(--tinta);margin-bottom:var(--e1)}
+.surge{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.surge.visto{opacity:1;transform:none}
+:focus-visible{outline:2px solid var(--acento);outline-offset:3px}
+@media (max-width:900px){
+  nav .links{display:none}
+  nav .btn{min-height:44px;padding:0 18px}
+  .heroi{grid-template-columns:1fr;padding:var(--e5) 0 var(--e6);gap:var(--e5)}
+  .heroi .arco{order:-1;max-width:420px;width:100%;justify-self:center;aspect-ratio:auto;height:44vh;max-height:380px}
+  .numeros div{padding:var(--e3) var(--e1) var(--e3) 0}
+  .numeros div+div{padding-left:var(--e2)}
+  .numeros b{font-size:30px}
+  .numeros span{font-size:12px;display:block;line-height:1.35}
+  .atlas{gap:var(--e1);font-size:13px;padding-top:10px}
+  .atlas-txt{display:none}
+  .atlas a{width:100%;text-align:center;padding:12px}
+  .zap{bottom:84px;right:16px;width:52px;height:52px}
+  section{padding:var(--e7) 0}
+  .cab{grid-template-columns:1fr;gap:var(--e3);margin-bottom:var(--e5)}
+  .areas{grid-template-columns:1fr}
+  .area,.area:nth-child(even){padding:var(--e4) 0;border-right:0}
+  .sobre .grade,.contato .grade{grid-template-columns:1fr;gap:var(--e5)}
+  .depo,.passos{grid-template-columns:1fr}
+  .galeria{grid-template-columns:repeat(2,1fr)}
+  .galeria img:nth-child(3){display:none}
+  .marca span{max-width:16ch}
+  .choque a{width:100%;text-align:center}
 }
-@media (max-width:520px){.areas{grid-template-columns:1fr}body{padding-bottom:120px}}
+@media (prefers-reduced-motion:reduce){.surge{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main id="raiz"><div class="estado"><p>Carregando a prévia…</p></div></main>
-<script src="../app/config.js?v=20261210b"></script>
+<script src="../app/config.js?v=20261210c"></script>
 <script>
 (function () {
   const raiz = document.getElementById("raiz");
   const q = new URLSearchParams(location.search), slug = (q.get("s") || "").replace(/[^a-z0-9]/g, "").slice(0, 20);
-  const C = window.FARO || {};
+  const C = window.FARO || {}, demo = q.has("demo") || !C.url;
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const zap = (tel, txt) => { let d = String(tel || "").replace(/\D/g, ""); if (!d) return ""; if (!d.startsWith("55")) d = "55" + d; return `https://wa.me/${d}${txt ? "?text=" + encodeURIComponent(txt) : ""}`; };
   const ICONE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
+  const VAZIO = { fotos: [], avaliacoes: [], horario: [] };
 
   function falhou(t) { raiz.innerHTML = `<div class="estado"><div><h1>Prévia não encontrada</h1><p>${esc(t)}</p></div></div>`; }
 
   async function carregar() {
     if (!slug) return null;
-    if (q.has("demo") || !C.url) {
+    if (demo) {
       const db = JSON.parse(localStorage.getItem("faro-demo") || "null");
       const pv = db?.previas?.find((x) => x.slug === slug); if (!pv) return null;
       pv.vistas = (pv.vistas || 0) + 1; try { localStorage.setItem("faro-demo", JSON.stringify(db)); } catch {}
@@ -106,94 +178,157 @@ footer.rodape{padding:var(--e4) 0;color:var(--suave);font-size:14px;border-top:1
     if (!r.ok) throw new Error("O servidor não respondeu. Tente de novo em instantes.");
     return await r.json();
   }
+  async function extras() {
+    if (demo) return window.PREVIA_EXTRA || VAZIO;
+    try {
+      const r = await fetch(`${C.url}/functions/v1/varrer`, { method: "POST",
+        headers: { apikey: C.chave, "content-type": "application/json" }, body: JSON.stringify({ modo: "previa", slug }) });
+      return r.ok ? await r.json() : VAZIO;
+    } catch { return VAZIO; }
+  }
 
   const TEMAS = {
     advocacia: {
-      corpo: "", tipo: "Advocacia",
-      lead: (d) => `Orientação jurídica clara e próxima para quem vive e trabalha em ${d.cidade}.`,
-      areasTitulo: "Áreas de atuação", areasTexto: "Exemplo de como as áreas apareceriam. Na versão final, entram as áreas reais do escritório.",
-      areas: [["Família", "Divórcio, guarda, pensão e inventário, com conversa franca do começo ao fim."], ["Trabalhista", "Rescisão, horas extras e acordos, do lado de quem procura o escritório."],
-        ["Cível e contratos", "Contratos, cobranças e indenizações, com prazos explicados sem juridiquês."], ["Previdenciário", "Aposentadoria, auxílio e revisão de benefício no INSS."]],
-      passos: [["Você chama no WhatsApp", "Conta o caso em poucas linhas, no seu tempo."], ["Análise do caso", "O escritório retorna dizendo o que dá pra fazer e quanto custa."], ["Reunião", "Presencial ou por vídeo, com tudo combinado por escrito."]],
+      corpo: "", sobre: "Advocacia", rotulo: "O escritório",
+      titulo: (d) => `Advocacia com <em>presença</em> em ${esc(d.cidade || "sua cidade")}.`,
+      lead: "Orientação jurídica clara, atendimento próximo e cada etapa do seu caso explicada sem juridiquês.",
+      areasTitulo: "Áreas de <em>atuação</em>", areasTexto: "Exemplo de como as áreas apareceriam. Na versão final, entram as áreas reais do escritório.",
+      areas: [["Família e sucessões", "Divórcio, guarda, pensão e inventário, conduzidos com discrição e cuidado."], ["Trabalhista", "Rescisão, horas extras e acordos, com cada prazo explicado desde o primeiro contato."],
+        ["Cível e contratos", "Contratos, cobranças e indenizações, com orientação objetiva para cada decisão."], ["Previdenciário", "Aposentadoria, benefícios e revisões junto ao INSS, do pedido ao resultado."]],
+      frase: "Cada caso começa por uma boa conversa.",
+      sobreTexto: ["Na versão final, aqui entra a história do escritório: quem são os advogados, há quanto tempo atuam e o jeito de trabalhar de vocês.", "Texto escrito junto com vocês, com a linguagem e o cuidado que a advocacia pede."],
+      comoTexto: "Do primeiro contato à primeira reunião, sem burocracia.",
+      passos: [["Você chama no WhatsApp", "Conta o caso em poucas linhas, no seu tempo."], ["Análise do caso", "O escritório retorna explicando caminhos e próximos passos."], ["Primeira reunião", "Presencial ou por vídeo, com tudo combinado por escrito."]],
+      faq: [["Como funciona o primeiro contato?", "Você envia uma mensagem pelo WhatsApp e o escritório retorna para entender o caso e combinar uma conversa."], ["Vocês atendem online?", "Na versão final, aqui entra como o escritório atende: presencial, por vídeo ou os dois."], ["Quais documentos devo levar?", "O escritório orienta, caso a caso, o que separar antes da primeira reunião."]],
       chamada: "Olá! Vim pelo site e gostaria de falar sobre um caso.",
     },
     saude: {
-      corpo: "saude", tipo: "Saúde",
-      lead: (d) => `Atendimento atencioso em ${d.cidade}, com agendamento direto pelo celular.`,
-      areasTitulo: "Como podemos cuidar de você", areasTexto: "Exemplo de como os serviços apareceriam. Na versão final, entram as especialidades reais.",
-      areas: [["Consultas", "Primeira consulta e acompanhamento, com horário marcado."], ["Exames", "Pedido, preparo e resultado explicados com calma."],
-        ["Retorno", "Acompanhamento do tratamento sem precisar ligar várias vezes."], ["Convênios e particular", "Tabela clara antes do atendimento."]],
-      passos: [["Escolha o horário", "Pelo WhatsApp ou direto no site."], ["Receba a confirmação", "Com endereço e o que levar no dia."], ["Seja atendido", "Sem fila, no horário marcado."]],
+      corpo: "saude", sobre: "Saúde", rotulo: "A clínica",
+      titulo: () => `Cuidado que <em>começa</em> antes da consulta.`,
+      lead: "Atendimento atencioso, agenda clara e o caminho até a consulta resolvido pelo celular.",
+      areasTitulo: "Como <em>cuidamos</em> de você", areasTexto: "Exemplo de como os serviços apareceriam. Na versão final, entram as especialidades reais.",
+      areas: [["Consultas", "Primeira consulta e acompanhamento, com horário marcado."], ["Exames", "Pedido, preparo e resultado explicados com calma."], ["Retorno", "Acompanhamento do tratamento sem precisar ligar várias vezes."], ["Convênios e particular", "Informação clara antes do atendimento."]],
+      frase: "Cuidado de verdade começa no primeiro contato.",
+      sobreTexto: ["Na versão final, aqui entra a história da clínica, a equipe e a forma de atender.", "Texto escrito junto com vocês."],
+      comoTexto: "Do primeiro contato à consulta, sem fila de espera ao telefone.",
+      passos: [["Escolha o horário", "Pelo WhatsApp ou direto no site."], ["Receba a confirmação", "Com endereço e o que levar no dia."], ["Seja atendido", "No horário marcado."]],
+      faq: [["Como marco uma consulta?", "Pelo botão de WhatsApp: a equipe confirma o horário."], ["Atendem convênio?", "Na versão final, aqui entra a lista real."], ["Onde fica a clínica?", "O endereço e o mapa estão no fim da página."]],
       chamada: "Olá! Vim pelo site e gostaria de marcar um horário.",
     },
     geral: {
-      corpo: "geral", tipo: "",
-      lead: (d) => `Atendimento de confiança em ${d.cidade}, agora a um toque do seu celular.`,
-      areasTitulo: "O que fazemos", areasTexto: "Exemplo de como os serviços apareceriam. Na versão final, entram os serviços reais da empresa.",
-      areas: [["Atendimento", "Tire dúvidas e receba orientação sem sair de casa."], ["Orçamento rápido", "Mande o que precisa e receba o valor pelo WhatsApp."],
-        ["Qualidade", "O que os clientes elogiam no Google, explicado em detalhes."], ["Onde estamos", "Endereço, horário e como chegar."]],
-      passos: [["Chame no WhatsApp", "Conte o que você precisa."], ["Receba a proposta", "Valor e prazo combinados antes."], ["Pronto", "Atendimento do jeito que foi combinado."]],
+      corpo: "geral", sobre: "", rotulo: "A empresa",
+      titulo: (d) => `${esc(d.nome)}, com a <em>vitrine</em> que merece.`,
+      lead: "Tudo o que o cliente precisa para confiar e chamar, reunido numa página bonita e rápida.",
+      areasTitulo: "O que <em>fazemos</em>", areasTexto: "Exemplo de como os serviços apareceriam. Na versão final, entram os serviços reais.",
+      areas: [["Atendimento", "Dúvidas resolvidas sem sair de casa."], ["Orçamento rápido", "Mande o que precisa e receba o valor pelo WhatsApp."], ["Qualidade", "O que os clientes elogiam no Google, em detalhes."], ["Onde estamos", "Endereço, horário e como chegar."]],
+      frase: "Feito com cuidado, do primeiro contato à entrega.",
+      sobreTexto: ["Na versão final, aqui entra a história da empresa.", "Texto escrito junto com vocês."],
+      comoTexto: "Simples do começo ao fim.",
+      passos: [["Chame no WhatsApp", "Conte o que você precisa."], ["Receba a proposta", "Valor e prazo combinados antes."], ["Pronto", "Atendimento do jeito combinado."]],
+      faq: [["Como faço um pedido?", "Pelo botão de WhatsApp."], ["Qual o horário?", "Está no fim da página."], ["Onde ficam?", "Endereço e mapa logo abaixo."]],
       chamada: "Olá! Vim pelo site e gostaria de mais informações.",
     },
+  };
+  const CHOQUE = {
+    sem_site: (d) => `Hoje, quem procura <b>${esc(d.nome)}</b> no Google não encontra site nenhum.`,
+    fora_do_ar: () => `Hoje, quem clica no site de vocês pelo Google encontra uma página <b>fora do ar</b>.`,
+    so_rede: () => `Hoje, quem procura vocês no Google cai <b>só no Instagram</b>.`,
+    refazer: (d) => `Hoje, o site de vocês não passa a confiança que a nota <b>${String(d.nota || "").replace(".", ",")}</b> no Google merece.`,
+    ok: (d) => `Uma nova vitrine para <b>${esc(d.nome)}</b>.`,
   };
 
   function temaDe(d) {
     const t = `${d.nicho} ${d.categoria} ${d.nome}`.toLowerCase();
     if (/advoga|advoc|jur[ií]d|direito/.test(t)) return "advocacia";
-    if (/cl[ií]nic|m[ée]dic|odonto|dent|sa[uú]de|psic|fisio|est[ée]tic|nutri|consult[óo]rio|laborat/.test(t)) return "saude";
+    if (/cl[ií]nic|m[ée]dic|odonto|dent|sa[uú]de|psic|fisio|est[ée]tic|nutri|consult[óo]rio|laborat|diagn/.test(t)) return "saude";
     return "geral";
   }
   function iniciais(nome) {
-    const fora = /^(escrit[óo]rio|advocacia|advogados?|associados|cl[íi]nica|consult[óo]rio|de|da|do|das|dos|e|&|ltda|me|sociedade|individual)$/i;
+    const fora = /^(escrit[óo]rio|advocacia|advogados?|associados|cl[íi]nica|consult[óo]rio|de|da|do|das|dos|e|&|ltda|me|sociedade|individual|dra?)$/i;
     const p = String(nome).split(/[\s\-–|,.]+/).filter((w) => w && !fora.test(w));
     return (p.length >= 2 ? p[0][0] + p[1][0] : (p[0] || nome).slice(0, 2)).toUpperCase();
   }
+  const capitalizar = (s) => String(s).toLowerCase().replace(/(^|[\s(&-])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\s+-\s*$|^\s*-\s*|-$/g, "").trim();
+  const estrelas = (n) => "★★★★★".slice(0, Math.round(n || 0)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n || 0));
 
-  function desenhar(d) {
-    const k = temaDe(d), T = TEMAS[k];
+  function desenhar(d, x) {
+    const T = TEMAS[temaDe(d)];
     if (T.corpo) document.body.classList.add(T.corpo);
-    document.title = `${d.nome} · prévia`;
-    const tel = d.telefone, link = zap(tel, T.chamada);
-    const n = d.nota ? Number(d.nota).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "";
-    const estrelas = d.nota ? "★★★★★".slice(0, Math.round(d.nota)) + "☆☆☆☆☆".slice(0, 5 - Math.round(d.nota)) : "";
-    const agZap = zap(d.whatsapp_agencia, `Oi! Vi a prévia do site da ${d.nome} e quero saber mais.`);
+    const nome = d.nome === d.nome.toUpperCase() ? capitalizar(d.nome) : d.nome.replace(/\s*-\s*$/, "");
+    document.title = `${nome} · prévia`;
+    const link = zap(d.telefone, T.chamada), nota = d.nota ? Number(d.nota).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "";
+    const f = x.fotos || [], av = x.avaliacoes || [], ho = x.horario || [];
+    const agZap = zap(d.whatsapp_agencia, `Oi! Vi a prévia do site da ${nome} e quero saber mais.`);
     const quem = d.assinatura ? d.assinatura.replace(/^(o|a)\s+/i, "") : "";
+    const agencia = d.agencia && !/^minha agência$/i.test(d.agencia) ? d.agencia : "";
+    const foto = (i) => f[i] ? `<img src="${esc(f[i].url)}" alt="${esc(nome)}" loading="${i ? "lazy" : "eager"}" referrerpolicy="no-referrer">${f[i].autor ? `<span class="credito">Foto: ${esc(f[i].autor)} · Google</span>` : ""}` : "";
+    const semFoto = `<div class="sem-foto"><span>${esc(iniciais(d.nome))}</span></div>`;
+    const mapa = `https://www.google.com/maps?q=${encodeURIComponent(`${d.nome} ${d.endereco || ""}`)}&output=embed`;
     raiz.innerHTML = `
-      <div class="faixa">Prévia ilustrativa. Os textos dos serviços são exemplos; nome, nota, endereço e telefone vêm do perfil público no Google.</div>
-      <div class="miolo">
-        <nav class="topo"><span class="marca">${esc(d.nome)}</span>
-          <span class="links"><a href="#atuacao">${esc(T.areasTitulo.split(" ")[0] === "Áreas" ? "Atuação" : "Serviços")}</a><a href="#como">Como funciona</a><a href="#onde">Onde estamos</a></span></nav>
+      <div class="choque"><div class="miolo"><div><p>${(CHOQUE[d.situacao] || CHOQUE.ok)({ ...d, nome })}</p><small>Abaixo, uma prévia de como poderia ser${agencia ? `, feita pela ${esc(agencia)}` : ""}. Nome, nota, fotos, avaliações e endereço vêm do perfil público no Google. Os textos dos serviços são exemplos.</small></div>
+        <a href="#inicio">Ver como ficaria</a></div></div>
+      <div class="miolo" id="inicio">
+        <nav><a class="marca" href="#inicio"><span class="mono">${esc(iniciais(d.nome))}</span><span>${esc(nome)}</span></a>
+          <span class="links"><a href="#atuacao">Atuação</a>${av.length ? `<a href="#depoimentos">Clientes</a>` : ""}<a href="#contato">Contato</a></span>
+          ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Falar agora</a>` : ""}</nav>
         <header class="heroi">
           <div>
-            <p class="tipo">${esc(T.tipo || d.categoria || "")}${d.cidade ? ` em ${esc(d.cidade)}${d.uf ? "/" + esc(d.uf) : ""}` : ""}</p>
-            <h1>${esc(d.nome)}</h1>
-            <p class="lead">${esc(T.lead(d))}</p>
+            <p class="sobretitulo">${esc(T.sobre || d.categoria || "")}${d.cidade ? ` · ${esc(d.cidade)}${d.uf ? "/" + esc(d.uf) : ""}` : ""}</p>
+            <h1 class="serif">${T.titulo({ ...d, nome })}</h1>
+            <p class="lead">${esc(T.lead)}</p>
             <div class="acoes">
-              ${link ? `<a class="btn cheio" href="${esc(link)}" target="_blank" rel="noopener">${ICONE} Falar no WhatsApp</a>` : ""}
-              ${d.avaliacoes ? `<div class="nota"><b>${n}</b><div><span class="estrelas" aria-hidden="true">${estrelas}</span><br>${d.avaliacoes} avaliações no Google</div></div>` : ""}
+              ${link ? `<a class="btn cheio" href="${esc(link)}" target="_blank" rel="noopener">${ICONE} Agendar pelo WhatsApp</a>` : ""}
+              ${d.avaliacoes ? `<div class="nota"><b>${nota}</b><span><span class="estrelas" aria-label="${nota} de 5">${estrelas(d.nota)}</span><br>${d.avaliacoes} avaliações no Google</span></div>` : ""}
             </div>
           </div>
-          <div class="selo" aria-hidden="true"><span>${esc(iniciais(d.nome))}</span>${d.cidade ? `<small>${esc(d.cidade.toUpperCase())}</small>` : ""}</div>
+          <div class="arco">${f[0] ? foto(0) : semFoto}</div>
         </header>
       </div>
-      <section class="bloco" id="atuacao"><div class="miolo">
-        <h2>${esc(T.areasTitulo)}</h2><p>${esc(T.areasTexto)}</p>
-        <div class="areas">${T.areas.map(([h, p]) => `<article class="area"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("")}</div>
+      <div class="miolo"><div class="numeros surge">
+        <div><b>${nota || "—"}</b><span>nota média no Google</span></div>
+        <div><b>${d.avaliacoes || "—"}</b><span>avaliações de clientes</span></div>
+        <div><b>${esc(d.cidade || "—")}</b><span>${d.uf ? esc(d.uf) + " · " : ""}onde fica o escritório</span></div>
+      </div></div>
+      <section id="atuacao"><div class="miolo">
+        <div class="cab surge"><h2 class="serif">${T.areasTitulo}</h2><p>${esc(T.areasTexto)}</p></div>
+        <div class="areas">${T.areas.map(([h, p]) => `<article class="area surge"><h3 class="serif">${esc(h)}</h3><p>${esc(p)}</p></article>`).join("")}</div>
       </div></section>
-      <section class="bloco" id="como"><div class="miolo">
-        <h2>Como funciona</h2>
-        <div class="passos">${T.passos.map(([h, p]) => `<div class="passo"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")}</div>
+      <section class="sobre"><div class="miolo grade">
+        <div class="foto surge">${f[1] ? foto(1) : f[0] ? foto(0) : semFoto}</div>
+        <div class="surge"><p class="sobretitulo">${esc(T.rotulo)}</p><blockquote class="serif">${esc(T.frase)}</blockquote>${T.sobreTexto.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
       </div></section>
-      <section class="bloco" id="onde"><div class="miolo local">
-        <div><h2>Onde estamos</h2><address>${esc(d.endereco || `${d.cidade}/${d.uf}`)}${tel ? `<span class="tel">${esc(tel)}</span>` : ""}</address></div>
-        ${d.maps_url ? `<a class="btn" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Ver no Google Maps</a>` : ""}
+      ${av.length ? `<section id="depoimentos"><div class="miolo">
+        <div class="cab surge"><h2 class="serif">O que dizem os <em>clientes</em></h2><p>Avaliações reais publicadas no Google${d.avaliacoes ? `, de um total de ${d.avaliacoes}` : ""}.</p></div>
+        <div class="depo">${av.slice(0, 3).map((a) => `<article class="surge"><span class="estrelas">${estrelas(a.nota)}</span><q>${esc(a.texto.length > 260 ? a.texto.slice(0, 257).replace(/\s+\S*$/, "") + "…" : a.texto)}</q>
+          <footer>${a.foto ? `<img src="${esc(a.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ini">${esc((a.autor || "C")[0])}</span>`}<span>${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.autor)}</a>` : esc(a.autor)}<small>Avaliação no Google${a.quando ? ` · ${esc(a.quando)}` : ""}</small></span></footer></article>`).join("")}</div>
+        ${f.length > 2 ? `<div class="galeria">${[2, 3, 1].filter((i) => f[i]).map((i) => `<img src="${esc(f[i].url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>` : ""}
+      </div></section>` : ""}
+      <section style="padding-top:${av.length ? "0" : "var(--e8)"}"><div class="miolo">
+        <div class="cab surge"><h2 class="serif">Como <em>funciona</em></h2><p>${esc(T.comoTexto)}</p></div>
+        <div class="passos">${T.passos.map(([h, p]) => `<div class="passo surge"><h3 class="serif">${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")}</div>
       </div></section>
-      <div class="miolo"><footer class="rodape">${esc(d.nome)}${d.cidade ? ` · ${esc(d.cidade)}` : ""}</footer></div>
-      <aside class="atlas"><span>Prévia feita${d.agencia && !/^minha agência$/i.test(d.agencia) ? ` pela <b>${esc(d.agencia)}</b>` : ""} para ${esc(d.nome)}.</span>
+      <section style="padding-top:0"><div class="miolo">
+        <div class="cab surge"><h2 class="serif">Perguntas <em>frequentes</em></h2><p></p></div>
+        <div class="faq">${T.faq.map(([h, p]) => `<details class="surge"><summary>${esc(h)}</summary><p>${esc(p)}</p></details>`).join("")}</div>
+      </div></section>
+      <section class="contato" id="contato"><div class="miolo grade">
+        <div><h2 class="serif">Vamos <em>conversar</em>.</h2>
+          <address>${esc(d.endereco || `${d.cidade || ""}/${d.uf || ""}`)}${d.telefone ? `<br>${esc(d.telefone)}` : ""}</address>
+          ${link ? `<a class="btn cheio" href="${esc(link)}" target="_blank" rel="noopener">${ICONE} Chamar no WhatsApp</a>` : ""}
+          ${ho.length ? `<ul class="horario">${ho.map((h) => { const [dia, ...r] = h.split(": "); return `<li><span>${esc(dia)}</span><span>${esc(r.join(": "))}</span></li>`; }).join("")}</ul>` : ""}
+        </div>
+        <div class="mapa"><iframe src="${esc(mapa)}" loading="lazy" title="Mapa de ${esc(nome)}" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div></section>
+      <footer class="rodape"><div class="miolo">${esc(nome)}${d.cidade ? ` · ${esc(d.cidade)}` : ""}</div></footer>
+      ${link ? `<a class="zap" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${ICONE}</a>` : ""}
+      <aside class="atlas"><span class="atlas-txt">Prévia feita${agencia ? ` pela <b>${esc(agencia)}</b>` : ""} para ${esc(nome)}.</span>
         ${agZap ? `<a href="${esc(agZap)}" target="_blank" rel="noopener">Quero o site de verdade${quem ? `, falar com ${esc(quem)}` : ""}</a>` : `<span>Gostou? Responda a mensagem que você recebeu.</span>`}</aside>`;
+    const io = "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
+    document.querySelectorAll(".surge").forEach((el) => io ? io.observe(el) : el.classList.add("visto"));
   }
 
-  carregar().then((d) => d ? desenhar(d) : falhou("O link pode estar incompleto ou a prévia foi apagada.")).catch((e) => falhou(e.message));
+  Promise.all([carregar(), extras()]).then(([d, x]) => d ? desenhar(d, x) : falhou("O link pode estar incompleto ou a prévia foi apagada.")).catch((e) => falhou(e.message));
 })();
 </script>
 </body>

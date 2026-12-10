@@ -113,3 +113,22 @@ select cron.schedule('zeus-cacadas', '*/4 * * * *', $cron$
   );
   delete from public.cron_fichas where criado < now() - interval '1 hour';
 $cron$);
+
+-- Prévia v2: fotos e avaliações do Google, com teto mensal
+alter table public.previas add column if not exists extra jsonb;
+alter table public.previas add column if not exists extra_em timestamptz;
+create table if not exists public.uso_google_mes (
+  mes text not null, sku text not null, n int not null default 0, primary key (mes, sku)
+);
+alter table public.uso_google_mes enable row level security;
+grant all on public.uso_google_mes to service_role;
+create or replace function public.gastar_mes(sku text, qtd int, limite int) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare m text := to_char(now() at time zone 'America/Sao_Paulo', 'YYYY-MM'); n int;
+begin
+  insert into uso_google_mes(mes, sku, n) values (m, sku, 0) on conflict do nothing;
+  update uso_google_mes u set n = u.n + qtd where u.mes = m and u.sku = gastar_mes.sku and u.n + qtd <= limite returning u.n into n;
+  return n is not null;
+end $$;
+revoke all on function public.gastar_mes(text, int, int) from public, anon, authenticated;
+grant execute on function public.gastar_mes(text, int, int) to service_role;
