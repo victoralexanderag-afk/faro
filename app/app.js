@@ -576,7 +576,13 @@
       s._aberto = true; E.servicos.push(s); desenharServicos();
       setTimeout(() => $$("#servs .serv-topo .ent").pop()?.select(), 30);
     };
-    $("#sair").onclick = async () => { await API.sair(); location.hash = "#leads"; telaEntrada(); };
+    $("#sair").onclick = async () => {
+      API_PRONTO = false; E.ceuTopo?.parar(); E.ceuTopo = null;
+      try { await API.sair(); } catch { /* sai mesmo assim */ }
+      try { sessionStorage.removeItem("zeus-abertura"); } catch { /* ok */ }
+      history.replaceState(null, "", location.pathname + location.search);
+      telaEntrada();
+    };
     const ld = $("#limparDemo");
     if (ld) ld.onclick = async () => { if (!confirmarDuplo(ld)) return; API.limpar(); await carregar(); toast("Demonstração zerada."); moldura(); };
   }
