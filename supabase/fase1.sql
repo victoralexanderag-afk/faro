@@ -108,7 +108,8 @@ select cron.schedule('zeus-cacadas', '*/4 * * * *', $cron$
   select net.http_post(
     url := 'https://ptrlomnvbrwkijwlfebp.supabase.co/functions/v1/varrer',
     headers := jsonb_build_object('content-type', 'application/json'),
-    body := jsonb_build_object('modo', 'agendado', 'ficha', (select ficha from t))
+    body := jsonb_build_object('modo', 'agendado', 'ficha', (select ficha from t)),
+    timeout_milliseconds := 30000
   );
   delete from public.cron_fichas where criado < now() - interval '1 hour';
 $cron$);
