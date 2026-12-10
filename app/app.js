@@ -75,7 +75,7 @@
           <p>O Faro varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p></div>
         </section>
         <form id="fEntrar" novalidate>
-          <a class="marca" href="#/">${LOGO}<span><b>faro</b><small>PROSPECÇÃO COM AUDITORIA</small></span></a>
+          <a class="marca" href="#leads">${LOGO}<span><b>faro</b><small>PROSPECÇÃO COM AUDITORIA</small></span></a>
           <h2>Entrar</h2>
           ${API.demo ? `<p class="demo-aviso">Modo demonstração: as empresas são fictícias e tudo fica salvo só neste navegador. Entre com qualquer e-mail.</p>` : ""}
           <label class="campo"><span>E-mail</span><input class="ent" type="email" name="email" autocomplete="username" required></label>
@@ -101,7 +101,7 @@
   }
 
   // -------------------------------------------------------------- moldura
-  const ROTAS = [["leads", "Oportunidades", "#/"], ["rotina", "Rotina do dia", "#/rotina"], ["funil", "Funil", "#/funil"], ["varreduras", "Varreduras", "#/varreduras"], ["ajustes", "Ajustes", "#/ajustes"]];
+  const ROTAS = [["leads", "Oportunidades", "#leads"], ["rotina", "Rotina do dia", "#rotina"], ["funil", "Funil", "#funil"], ["varreduras", "Varreduras", "#varreduras"], ["ajustes", "Ajustes", "#ajustes"]];
   const CURTO = { leads: "Leads", rotina: "Rotina", funil: "Funil", varreduras: "Buscas", ajustes: "Ajustes" };
 
   function rotaAtual() {
@@ -117,7 +117,7 @@
     raiz.innerHTML = `
       <div class="app">
         <aside class="lado">
-          <a class="marca" href="#/">${LOGO}<span><b>faro</b><small>${esc(E.org?.nome || "")}</small></span></a>
+          <a class="marca" href="#leads">${LOGO}<span><b>faro</b><small>${esc(E.org?.nome || "")}</small></span></a>
           <nav class="nav" aria-label="Principal">${nav(false)}</nav>
           <div class="lado-pe">
             ${API.demo ? `<p class="demo-aviso">Demonstração: empresas fictícias.</p>` : ""}
@@ -278,7 +278,7 @@
   function pesMensagem(l) {
     return `<footer class="g-pe">
       <button class="btn" data-copiar>${I.copia} Copiar</button>
-      ${l.telefone ? `<button class="btn zap" data-enviar>${I.zap} Abrir no WhatsApp</button>` : `<button class="btn" disabled>Sem telefone</button>`}
+      ${l.telefone ? `<a class="btn zap" data-enviar href="${esc(M.linkWhats(l.telefone, E.texto))}" target="_blank" rel="noopener">${I.zap} Abrir no WhatsApp</a>` : `<button class="btn" disabled>Sem telefone</button>`}
     </footer>`;
   }
 
@@ -345,12 +345,13 @@
     const g = $(".gaveta");
     $$("[data-aba]", g).forEach((b) => b.onclick = () => { E.aba = b.dataset.aba; desenharGaveta(); });
     if (E.aba === "mensagem") {
-      $("#texto").oninput = (e) => { E.texto = e.target.value; };
+      const linkZap = () => { const a = $("[data-enviar]", g); if (a) a.href = M.linkWhats(l.telefone, E.texto); };
+      $("#texto").oninput = (e) => { E.texto = e.target.value; linkZap(); };
       $$("[data-tom]", g).forEach((b) => b.onclick = () => { E.tom = b.dataset.tom; E.variante = 0; E.texto = M.mensagem(l, E.tom, 0, ctxMsg()); desenharGaveta(); });
-      $("[data-outra]", g).onclick = () => { E.variante++; E.texto = M.mensagem(l, E.tom, E.variante, ctxMsg()); $("#texto").value = E.texto; };
+      $("[data-outra]", g).onclick = () => { E.variante++; E.texto = M.mensagem(l, E.tom, E.variante, ctxMsg()); $("#texto").value = E.texto; linkZap(); };
       $("[data-copiar]", g).onclick = () => copiar(E.texto);
       const env = $("[data-enviar]", g);
-      if (env) env.onclick = () => enviarWhats(l, E.texto);
+      if (env) env.onclick = () => { setTimeout(() => marcarContato(l, E.texto), 0); };
     }
     if (E.aba === "negociacao") {
       $("[data-salvar-neg]", g).onclick = async () => {
@@ -373,12 +374,6 @@
   async function copiar(t) {
     try { await navigator.clipboard.writeText(t); toast("Mensagem copiada."); }
     catch { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); toast("Mensagem copiada."); }
-  }
-
-  async function enviarWhats(l, texto) {
-    const link = M.linkWhats(l.telefone, texto);
-    window.open(link, "_blank", "noopener");
-    await marcarContato(l, texto);
   }
 
   async function marcarContato(l, texto) {
@@ -447,14 +442,15 @@
       <div class="tons">${M.TONS.map((k) => `<button class="chip" data-rtom="${k}" aria-pressed="${E.rotTom === k}">${M.ROTULO_TOM[k]}</button>`).join("")}<button class="chip" data-routra>${I.gira} Outra</button></div>
       <textarea class="ent" id="rotTexto" rows="9" aria-label="Mensagem">${esc(E.rotTexto)}</textarea>
       <div class="acoes" style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn zap" style="flex:2" data-rot-enviar>${I.zap} Enviar no WhatsApp e próximo</button>
+        <a class="btn zap" style="flex:2" data-rot-enviar href="${esc(M.linkWhats(l.telefone, E.rotTexto))}" target="_blank" rel="noopener">${I.zap} Enviar no WhatsApp e próximo</a>
         <button class="btn" style="flex:1" data-rot-pular>Pular</button>
         <button class="btn fant" data-raio="${l.id}">Raio-X</button>
       </div></article>`;
-    $("#rotTexto").oninput = (e) => { E.rotTexto = e.target.value; };
+    const linkRot = () => { $("[data-rot-enviar]", c).href = M.linkWhats(l.telefone, E.rotTexto); };
+    $("#rotTexto").oninput = (e) => { E.rotTexto = e.target.value; linkRot(); };
     $$("[data-rtom]", c).forEach((b) => b.onclick = () => { E.rotTom = b.dataset.rtom; E.rotVar = 0; telaRotina(p); });
-    $("[data-routra]", c).onclick = () => { E.rotVar++; E.rotTexto = M.mensagem(l, E.rotTom, E.rotVar, ctxMsg()); $("#rotTexto").value = E.rotTexto; };
-    $("[data-rot-enviar]", c).onclick = async () => { window.open(M.linkWhats(l.telefone, E.rotTexto), "_blank", "noopener"); await marcarContato(l, E.rotTexto); E.rotVar = 0; moldura(); };
+    $("[data-routra]", c).onclick = () => { E.rotVar++; E.rotTexto = M.mensagem(l, E.rotTom, E.rotVar, ctxMsg()); $("#rotTexto").value = E.rotTexto; linkRot(); };
+    $("[data-rot-enviar]", c).onclick = () => { setTimeout(async () => { await marcarContato(l, E.rotTexto); E.rotVar = 0; moldura(); }, 0); };
     $("[data-rot-pular]", c).onclick = async () => {
       Object.assign(l, await tenta(() => API.salvarLead(l.id, { pulado_em: new Date().toISOString() })));
       API.evento(l.id, "pulo", "").catch(() => {});
@@ -506,7 +502,7 @@
           <p>${new Date(v.criado).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} · ${st[v.status] || v.status}${v.status === "erro" && v.erro ? ": " + esc(v.erro) : ""}</p></div>
         <div class="nums"><div><b>${v.total}</b><span>Empresas</span></div><div class="q"><b>${v.quentes}</b><span>Quentes</span></div>
           <div><button class="btn peq" data-ver-var="${v.id}">Ver leads</button></div></div></article>`).join("")}</div>` : vazioLeads()}`;
-    $$("[data-ver-var]", p).forEach((b) => b.onclick = () => { E.f = { ...E.f, varredura: b.dataset.verVar, sit: "todos", etapa: "todas" }; location.hash = "#/"; });
+    $$("[data-ver-var]", p).forEach((b) => b.onclick = () => { E.f = { ...E.f, varredura: b.dataset.verVar, sit: "todos", etapa: "todas" }; location.hash = "#leads"; });
   }
 
   // ------------------------------------------------------------- ajustes
@@ -546,7 +542,7 @@
       s._aberto = true; E.servicos.push(s); desenharServicos();
       setTimeout(() => $$("#servs .serv-topo .ent").pop()?.select(), 30);
     };
-    $("#sair").onclick = async () => { await API.sair(); location.hash = "#/"; telaEntrada(); };
+    $("#sair").onclick = async () => { await API.sair(); location.hash = "#leads"; telaEntrada(); };
     const ld = $("#limparDemo");
     if (ld) ld.onclick = async () => { if (!confirmarDuplo(ld)) return; API.limpar(); await carregar(); toast("Demonstração zerada."); moldura(); };
   }
@@ -699,7 +695,7 @@
           ? `<button class="btn prin" style="min-height:52px;padding:0 32px" data-ver-res>Ver ${v.quentes ? v.quentes + " quentes" : "resultados"}</button>`
           : `<button class="btn" data-tentar>Tentar de novo</button>`;
         const vr = $("[data-ver-res]");
-        if (vr) vr.onclick = () => { E.f = { ...E.f, varredura: id, sit: v.quentes ? "quentes" : "todos", etapa: "ativas" }; fecharModal(); location.hash = "#/"; moldura(); };
+        if (vr) vr.onclick = () => { E.f = { ...E.f, varredura: id, sit: v.quentes ? "quentes" : "todos", etapa: "ativas" }; fecharModal(); location.hash = "#leads"; moldura(); };
         const tn = $("[data-tentar]"); if (tn) tn.onclick = formVarrer;
       }
     };

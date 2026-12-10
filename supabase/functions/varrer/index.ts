@@ -236,7 +236,9 @@ async function atender(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ erro: "Use POST" }, 405);
   const url = Deno.env.get("SUPABASE_URL")!;
-  const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  let chaveServ = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!chaveServ) { try { chaveServ = Object.values(JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"))[0] as string || ""; } catch { /* sem chave */ } }
+  const db = createClient(url, chaveServ, { auth: { persistSession: false } });
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u } = await db.auth.getUser(token);
   if (!u?.user) return json({ erro: "Faça login de novo." }, 401);
