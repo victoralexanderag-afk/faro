@@ -111,7 +111,7 @@ select.ent option{background:var(--painel)}
 .tile span{font-size:13px;color:var(--suave);font-weight:500}
 .tile b{font:700 34px/1 var(--t);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tile.destaque{background:radial-gradient(120% 140% at 0% 0%,rgba(242,193,78,.16),var(--painel) 55%)}
-.tile.destaque b{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(242,193,78,.35))}
+.tile.destaque b{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tile.verde b{color:var(--eletrico)}
 
 .filtros{display:flex;flex-wrap:wrap;gap:var(--e1) var(--e2);align-items:center;margin-bottom:var(--e3)}
@@ -137,7 +137,7 @@ select.ent option{background:var(--painel)}
 
 .volt{display:grid;justify-items:start;gap:8px;padding-left:var(--e1)}
 .volt b{font:800 40px/.9 var(--t);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.volt.quente b{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(242,193,78,.45))}
+.volt.quente b{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent}
 .volt.morna b{color:var(--eletrico)}
 .volt.fria b{color:var(--apagado)}
 .volt .pilha i{width:10px;height:5px;transform:none;border-radius:2px}
@@ -317,7 +317,7 @@ select.ent option{background:var(--painel)}
 .contadores{display:flex;gap:var(--e5)}
 .contadores b{display:block;font:800 48px/1 var(--t);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .contadores span{font-size:13px;color:var(--suave)}
-.contadores .q b{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(242,193,78,.5))}
+.contadores .q b{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent}
 .etapa-txt{font:600 13px/1.2 var(--t);color:var(--eletrico);letter-spacing:.04em;min-height:20px;margin-bottom:12px}
 #fimVarrer{margin-left:auto}
 
@@ -325,10 +325,10 @@ select.ent option{background:var(--painel)}
 .entrada{position:relative;min-height:100vh;display:grid;grid-template-columns:1fr 440px;align-items:end;gap:var(--e5);padding:var(--e5) clamp(24px,5vw,80px);overflow:hidden;background:#05060f}
 .entrada>canvas{position:absolute;inset:0;width:100%;height:100%}
 .entrada .frase{position:relative;padding-bottom:var(--e3)}
-.entrada .frase h1{font-size:clamp(44px,5.6vw,96px);font-weight:800;line-height:.98;letter-spacing:-.035em}
+.entrada .frase h1{font-size:clamp(36px,min(5.4vw,10vh),96px);font-weight:800;line-height:.98;letter-spacing:-.035em}
 .entrada .frase h1 .linha{display:block;overflow:hidden;padding-bottom:.06em}
 .entrada .frase h1 .linha>span{display:block}
-.entrada .frase h1 .linha:last-child>span{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(242,193,78,.35))}
+.entrada .frase h1 .linha:last-child>span{background:var(--grad-ouro);-webkit-background-clip:text;background-clip:text;color:transparent}
 .entrada .frase p{color:#aab3d6;margin-top:var(--e3);max-width:44ch;font-size:17px}
 .vidro{position:relative;align-self:center;display:grid;gap:var(--e2);padding:var(--e4);border-radius:var(--r3);
   background:linear-gradient(180deg,rgba(20,24,40,.72),rgba(10,12,22,.78));backdrop-filter:blur(22px) saturate(1.3);
@@ -377,6 +377,11 @@ select.ent option{background:var(--painel)}
   .card>.volt{grid-area:v}.card>.nome{grid-area:n}.card>.provas{grid-area:p}.card>.encaixe{grid-area:o}.card>.acoes{grid-area:a}
   .carga span{display:none}
   .nav a span:not(.bolha){display:none}
+}
+@media (max-width:980px){
+  .entrada{grid-template-columns:1fr;align-items:start;padding:34vh var(--e3) var(--e4);gap:var(--e3)}
+  .entrada .frase{padding-bottom:0}
+  .vidro{max-width:460px}
 }
 @media (max-width:760px){
   .ceu-dentro{padding:0 var(--e2);height:58px;gap:var(--e2)}

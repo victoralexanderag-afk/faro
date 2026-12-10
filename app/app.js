@@ -91,11 +91,11 @@
         ${cinema ? `<div class="abertura" aria-hidden="true"><div class="trono">${ZRAIO}<span class="eus">EUS</span></div></div>
           <button class="btn fant pular" type="button">Pular abertura</button>` : ""}
       </main>`;
-    E.ceu?.parar(); const estreito = innerWidth < 760;
-    E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: estreito ? 0.3 : 0.55, semRotulos: estreito, subida: cinema ? { atraso: 1100, duracao: 1900 } : null });
+    E.ceu?.parar(); const estreito = innerWidth < 980;
+    E.ceu = Tempestade($("#ceuLogin"), { ambiente: true, horizonte: estreito ? 0.3 : 0.55, semRotulos: true, subida: cinema ? { atraso: 1100, duracao: 1900 } : null });
     const timers = [];
     const alvosDemo = () => (innerWidth < 760 ? [[.3, .06, "quente"], [.7, .1, "morna"], [.55, .02, "quente"], [.15, .12, "fria"]]
-      : [[.42, .12, "quente", "Clínica com 4,9★ e sem site"], [.58, .2, "morna"], [.3, .26, "quente", "Ótica com site fora do ar"], [.5, .04, "fria"], [.22, .08, "morna"]])
+      : [[.42, .05, "quente"], [.55, .08, "morna"], [.3, .03, "quente"], [.5, .015, "fria"], [.2, .06, "morna"]])
       .forEach(([x, y, t, n], i) => timers.push(setTimeout(() => E.ceu?.atingir(x, y, t, n), 600 + i * 900)));
     const fim = () => {
       timers.splice(0).forEach(clearTimeout);
