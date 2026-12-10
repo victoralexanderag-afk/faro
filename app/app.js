@@ -34,7 +34,7 @@
     lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   };
   const ZRAIO = '<svg viewBox="6 6 52 52" aria-hidden="true"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#b8360f"/></linearGradient></defs><path d="M6 6H58V17L37 30H49L22 47H58V58H6V47L27 34H15L39 17H6Z" fill="url(#zg)"/></svg>';
-  const LOGO = `<span class="palavra" aria-label="Zeus">${ZRAIO}<span aria-hidden="true">EUS</span></span>`;
+  const LOGO = `<span class="palavra" aria-label="Zeus"><img src="marca/escudo-simples.svg" alt="" width="34" height="34"><span aria-hidden="true">ZEUS</span></span>`;
 
   // ------------------------------------------------------------------ estado
   const E = {
@@ -80,6 +80,7 @@
           <p>O Zeus varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p>
         </section>
         <form id="fEntrar" class="vidro" novalidate>
+          <img class="emblema" src="marca/emblema.svg" alt="" width="132" height="132">
           <a class="marca" href="#leads"><span>${LOGO}<small>Prospecção com auditoria</small></span></a>
           <h2>Entrar</h2>
           ${API.demo ? `<p class="demo-aviso">Modo demonstração: as empresas são fictícias e tudo fica salvo só neste navegador. Entre com qualquer e-mail.</p>` : ""}
@@ -88,7 +89,7 @@
           <p class="erro" id="erroEntrar" aria-live="polite"></p>
           <button class="btn prin" type="submit">Entrar</button>
         </form>
-        ${cinema ? `<div class="abertura" aria-hidden="true"><div class="trono">${ZRAIO}<span class="eus">EUS</span></div></div>
+        ${cinema ? `<div class="abertura" aria-hidden="true"><div class="trono"><img class="emb" src="marca/emblema.svg" alt=""><span class="eus">ZEUS</span><span class="runa">ᛉ ᛖ ᚢ ᛊ</span></div></div>
           <button class="btn fant pular" type="button">Pular abertura</button>` : ""}
       </main>`;
     E.ceu?.parar(); const estreito = innerWidth < 980;
