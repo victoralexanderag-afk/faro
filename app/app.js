@@ -1,4 +1,4 @@
-// Faro — app. Vanilla JS, rotas por hash.
+// Zeus — app. Vanilla JS, rotas por hash.
 (function () {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -32,7 +32,7 @@
     gira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
     lista: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   };
-  const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#c6f432" stroke-width="4"/><circle cx="32" cy="32" r="14" fill="none" stroke="#c6f432" stroke-opacity=".35" stroke-width="2"/><path d="M32 32 L32 6 A26 26 0 0 1 54 18 Z" fill="#c6f432"/><circle cx="44" cy="42" r="5" fill="#ff6a3d"/></svg>';
+  const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#c6f432" stroke-width="3.5" stroke-opacity=".35"/><path d="M36 6 16 36h13l-4 22 23-32H34l4-20z" fill="#c6f432"/><circle cx="50" cy="14" r="4" fill="#ff6a3d"/></svg>';
 
   // ------------------------------------------------------------------ estado
   const E = {
@@ -72,10 +72,10 @@
         <section class="arte" aria-hidden="true">
           <div class="radar">${pontosFixos()}<div class="feixe"></div><div class="centro"></div></div>
           <div class="frase"><h1>Encontre quem <em>precisa de você</em> antes da concorrência.</h1>
-          <p>O Faro varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p></div>
+          <p>O Zeus varre o Google Maps, audita o site de cada empresa e te entrega a mensagem pronta pro WhatsApp.</p></div>
         </section>
         <form id="fEntrar" novalidate>
-          <a class="marca" href="#leads">${LOGO}<span><b>faro</b><small>PROSPECÇÃO COM AUDITORIA</small></span></a>
+          <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>PROSPECÇÃO COM AUDITORIA</small></span></a>
           <h2>Entrar</h2>
           ${API.demo ? `<p class="demo-aviso">Modo demonstração: as empresas são fictícias e tudo fica salvo só neste navegador. Entre com qualquer e-mail.</p>` : ""}
           <label class="campo"><span>E-mail</span><input class="ent" type="email" name="email" autocomplete="username" required></label>
@@ -117,7 +117,7 @@
     raiz.innerHTML = `
       <div class="app">
         <aside class="lado">
-          <a class="marca" href="#leads">${LOGO}<span><b>faro</b><small>${esc(E.org?.nome || "")}</small></span></a>
+          <a class="marca" href="#leads">${LOGO}<span><b>zeus</b><small>${esc(E.org?.nome || "")}</small></span></a>
           <nav class="nav" aria-label="Principal">${nav(false)}</nav>
           <div class="lado-pe">
             ${API.demo ? `<p class="demo-aviso">Demonstração: empresas fictícias.</p>` : ""}
@@ -201,7 +201,7 @@
     return `<section class="vazio">
       <div class="radar radar-mini" style="--t:140px"><div class="feixe"></div><div class="centro"></div></div>
       <h2>Seu radar está vazio</h2>
-      <p>Escolha um nicho e uma cidade. Em um ou dois minutos o Faro traz as empresas, audita cada site e diz por onde começar.</p>
+      <p>Escolha um nicho e uma cidade. Em um ou dois minutos o Zeus traz as empresas, audita cada site e diz por onde começar.</p>
       <button class="btn prin" data-acao="varrer">${I.mais} Fazer a primeira varredura</button></section>`;
   }
 
@@ -609,7 +609,7 @@
   function formVarrer() {
     const c = $("#caixa"), nichoAtual = ultimo.nicho || NICHOS[0], outro = ultimo.nicho && !NICHOS.includes(ultimo.nicho);
     c.innerHTML = `
-      <div class="cab"><div><h2>Encontre quem <em>precisa de você</em></h2><p>O Faro busca as empresas, audita cada site e dá uma nota de 0 a 100.</p></div>
+      <div class="cab"><div><h2>Encontre quem <em>precisa de você</em></h2><p>O Zeus busca as empresas, audita cada site e dá uma nota de 0 a 100.</p></div>
         <button class="fecha" data-fechar-modal aria-label="Fechar">${I.x}</button></div>
       <form id="fVarrer" novalidate>
         <div class="modo" role="group" aria-label="Como buscar">

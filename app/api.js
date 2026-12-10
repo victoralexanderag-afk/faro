@@ -63,7 +63,7 @@
     function novo() {
       return {
         sessao: null,
-        org: { id: "org-demo", nome: "Faro", meta_diaria: 5, assinatura: "o Victor" },
+        org: { id: "org-demo", nome: "Minha agência", meta_diaria: 5, assinatura: "o Victor" },
         servicos: SERVICOS_PADRAO.map((s, i) => ({ ...s, id: uid(), ativo: true, ordem: i + 1 })),
         leads: [], varreduras: [], eventos: [],
       };
@@ -74,7 +74,7 @@
     return {
       demo: true,
       async sessao() { return db.sessao; },
-      async entrar(email) { db.sessao = { user: { email: email || "demo@faro" } }; grava(); },
+      async entrar(email) { db.sessao = { user: { email: email || "demo@zeus" } }; grava(); },
       async sair() { db.sessao = null; grava(); },
       async preparar() { return db.org.id; },
       async org() { return db.org; },

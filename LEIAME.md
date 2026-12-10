@@ -1,4 +1,4 @@
-# Faro (nome provisório)
+# Zeus
 
 Prospecção com auditoria: varre o Google Maps, audita o site de cada empresa, dá nota de 0 a 100 e monta a mensagem pronta para o WhatsApp.
 
