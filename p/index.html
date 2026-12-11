@@ -164,6 +164,7 @@ body.adv{--p:#fbfaf7;--pedra:#efece6;--tn:#121c26;--sv:#58626d;--ln:rgba(18,28,3
 .adv .bt.ch{background:var(--mc);border-color:var(--mc);color:#fff}
 .adv .bt.ch:hover{background:#65231f}
 .adv .bt svg{width:18px;height:18px}
+.adv .tp .bt .cu{display:none}
 .adv .lk{font:600 15px var(--bs);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 /* aviso só para o dono */
 .adv .av{background:#0b1219;color:var(--sb);padding:20px 0}
@@ -255,8 +256,9 @@ body.adv{--p:#fbfaf7;--pedra:#efece6;--tn:#121c26;--sv:#58626d;--ln:rgba(18,28,3
   .adv .wm b{font-size:15px;letter-spacing:.08em;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
   .adv .wm i{font-size:8.5px;letter-spacing:.22em}
   .adv .tp .bt .lg{display:none}
+  .adv .tp .bt .cu{display:inline}
   .adv .hr{grid-template-columns:1fr;min-height:0}
-  .adv .hr .im{order:-1;height:46vh;max-height:420px}
+  .adv .hr .im{order:-1;height:34vh;max-height:320px}
   .adv .hr .tx{padding:48px 22px 56px}
   .adv .fx{grid-template-columns:1fr}
   .adv .fx div,.adv .fx div+div{padding:24px 0;border-left:0;border-top:1px solid var(--ln)}
@@ -417,7 +419,7 @@ body.adv{--p:#fbfaf7;--pedra:#efece6;--tn:#121c26;--sv:#58626d;--ln:rgba(18,28,3
         <a href="#inicio">Ver a prévia</a></div></div>
       <header class="tp" id="inicio"><div class="w">${wm()}
         <nav><a href="#escritorio">O escritório</a><a href="#atuacao">Atuação</a><a href="#contato">Contato</a></nav>
-        ${link ? `<a class="bt" href="${esc(link)}" target="_blank" rel="noopener">Fale<span class="lg">&nbsp;com o escritório</span></a>` : `<a class="bt" href="#contato">Contato</a>`}</div></header>
+        ${link ? `<a class="bt" href="${esc(link)}" target="_blank" rel="noopener"><span class="lg">Fale com o escritório</span><span class="cu">Contato</span></a>` : `<a class="bt" href="#contato">Contato</a>`}</div></header>
       <div class="hr">
         <div class="tx"><span class="rot">Advocacia${local ? " · " + local : ""}</span>
           <h1>Orientação jurídica com <em>clareza</em> e proximidade.</h1>
