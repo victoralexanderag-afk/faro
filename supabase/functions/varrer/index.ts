@@ -229,9 +229,9 @@ async function previaExtra(db: any, slug: string) {
   const { data: pv } = await db.from("previas").select("slug, lead_id, extra, extra_em").eq("slug", slug).maybeSingle();
   if (!pv) return json({ erro: "não encontrada" }, 404);
   if (pv.extra && pv.extra_em && Date.now() - new Date(pv.extra_em).getTime() < 6 * 3600e3) return json(pv.extra);
-  const { data: lead } = await db.from("leads").select("place_id").eq("id", pv.lead_id).maybeSingle();
+  const { data: lead } = await db.from("leads").select("place_id, site").eq("id", pv.lead_id).maybeSingle();
   const chave = Deno.env.get("GOOGLE_MAPS_KEY") || "";
-  if (!lead?.place_id || !chave || !(await gastarMes(db, "detalhes", 1))) return json({ fotos: [], avaliacoes: [], horario: [] });
+  if (!lead?.place_id || !chave || !(await gastarMes(db, "detalhes", 1))) return json({ fotos: [], avaliacoes: [], horario: [], site: lead?.site || "" });
   const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(lead.place_id)}?languageCode=pt-BR&regionCode=BR`, {
     headers: { "X-Goog-Api-Key": chave, "X-Goog-FieldMask": "photos,reviews,regularOpeningHours,editorialSummary,googleMapsUri" },
   });
@@ -253,7 +253,7 @@ async function previaExtra(db: any, slug: string) {
   const extra = {
     fotos: fotos.filter(Boolean), avaliacoes,
     horario: p.regularOpeningHours?.weekdayDescriptions || [],
-    resumo: p.editorialSummary?.text || "", maps: p.googleMapsUri || "",
+    resumo: p.editorialSummary?.text || "", maps: p.googleMapsUri || "", site: lead?.site || "",
   };
   await db.from("previas").update({ extra, extra_em: new Date().toISOString() }).eq("slug", slug);
   return json(extra);
@@ -297,7 +297,7 @@ async function processar(db: any, v: any, entradas: any[], fonte: "maps" | "list
     if (salvo && d.score >= 70 && d.situacao !== "ok") {
       await db.from("previas").upsert({ slug: codigo(), org_id: v.org_id, lead_id: salvo.id, dados: {
         nome: emp.nome, categoria: emp.categoria, nicho: v.nicho, cidade: v.cidade, uf: v.uf, endereco: emp.endereco, telefone: emp.telefone,
-        nota: emp.nota_google, avaliacoes: emp.avaliacoes, maps_url: emp.maps_url, situacao: d.situacao } }, { onConflict: "lead_id", ignoreDuplicates: true });
+        nota: emp.nota_google, avaliacoes: emp.avaliacoes, maps_url: emp.maps_url, site: emp.site || "", situacao: d.situacao } }, { onConflict: "lead_id", ignoreDuplicates: true });
     }
     auditadas++; if (d.score >= 70) quentes++;
     if (auditadas % 3 === 0 || auditadas === entradas.length)

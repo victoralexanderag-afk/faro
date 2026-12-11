@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Prévia do site</title>
-<link rel="preload" href="fontes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+
 <style>
 @font-face{font-family:IS;src:url(fontes/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:IS;font-style:italic;src:url(fontes/instrument-serif-latin-400-italic.woff2) format("woff2");font-display:swap}
@@ -148,6 +148,132 @@ footer.rodape{background:var(--escuro);color:rgba(239,231,220,.55);font-size:13p
   .choque a{width:100%;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){.surge{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+/* ---------- Advocacia: modelo sóbrio, inspirado nos grandes escritórios ---------- */
+@font-face{font-family:NR;font-weight:400;src:url(fontes/newsreader-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:NR;font-weight:500;src:url(fontes/newsreader-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:NR;font-weight:400;font-style:italic;src:url(fontes/newsreader-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:HG;font-weight:400;src:url(fontes/hanken-grotesk-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:HG;font-weight:500;src:url(fontes/hanken-grotesk-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:HG;font-weight:600;src:url(fontes/hanken-grotesk-latin-600-normal.woff2) format("woff2");font-display:swap}
+body.adv{--p:#fbfaf7;--pedra:#efece6;--tn:#121c26;--sv:#58626d;--ln:rgba(18,28,38,.13);--mc:#7b2d29;--noite:#101923;--sb:#e8e5df;--sbs:rgba(232,229,223,.66);--lnn:rgba(232,229,223,.16);
+  --hs:NR,Georgia,serif;--bs:HG,system-ui,sans-serif;background:var(--p);color:var(--tn);font:400 17px/1.7 var(--bs);padding-bottom:0}
+.adv .w{max-width:1240px;margin:0 auto;padding:0 32px}
+.adv .rot{font:600 12px/1 var(--bs);letter-spacing:.16em;text-transform:uppercase;color:var(--mc)}
+.adv h1,.adv h2,.adv h3{font-family:var(--hs);font-weight:400;letter-spacing:-.012em}
+.adv .bt{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;font:600 15px var(--bs);text-decoration:none;border:1px solid currentColor;border-radius:2px;white-space:nowrap;transition:background .2s,color .2s}
+.adv .bt.ch{background:var(--mc);border-color:var(--mc);color:#fff}
+.adv .bt.ch:hover{background:#65231f}
+.adv .bt svg{width:18px;height:18px}
+.adv .lk{font:600 15px var(--bs);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+/* aviso só para o dono */
+.adv .av{background:#0b1219;color:var(--sb);padding:20px 0}
+.adv .av .w{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.adv .av p{font:400 20px/1.35 var(--hs);max-width:56ch}
+.adv .av p b{font-weight:400;font-style:italic;color:#e4b8a6}
+.adv .av small{display:block;font:400 13px/1.5 var(--bs);color:var(--sbs);margin-top:6px;max-width:80ch}
+.adv .av a{color:var(--sb);border:1px solid var(--lnn);padding:11px 20px;font:600 14px var(--bs);text-decoration:none;border-radius:2px}
+/* topo */
+.adv .tp{position:sticky;top:0;z-index:7;background:rgba(251,250,247,.94);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--ln)}
+.adv .tp .w{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:84px}
+.adv .wm{display:flex;flex-direction:column;gap:5px;text-decoration:none;line-height:1}
+.adv .wm b{font:500 19px/1 var(--hs);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.adv .wm i{white-space:nowrap;font:600 10px/1 var(--bs);font-style:normal;letter-spacing:.32em;text-transform:uppercase;color:var(--sv);padding-top:6px;border-top:1px solid var(--ln)}
+.adv .tp nav{display:flex;gap:36px;font:500 15px var(--bs);color:var(--sv);border:0;padding:0}
+.adv .tp nav a{text-decoration:none}
+.adv .tp nav a:hover{color:var(--tn)}
+/* herói */
+.adv .hr{display:grid;grid-template-columns:7fr 5fr;min-height:min(72vh,700px);background:var(--noite);color:var(--sb)}
+.adv .hr .tx{display:flex;flex-direction:column;justify-content:center;padding:72px max(32px,calc((100vw - 1240px)/2 + 32px)) 80px;padding-right:72px}
+.adv .hr .rot{color:#d9a493;margin-bottom:28px}
+.adv .hr h1{font-size:clamp(40px,4.4vw,64px);line-height:1.04;max-width:16ch;color:#f4f1ec}
+.adv .hr h1 em{font-style:italic;color:#e4c9bd}
+.adv .hr p{color:var(--sbs);max-width:46ch;margin:28px 0 40px;font-size:18px}
+.adv .hr .ac{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.adv .hr .lk{color:var(--sb)}
+.adv .hr .im{position:relative;overflow:hidden;background:#1b2631}
+.adv .hr .im img{width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.04)}
+.adv .hr .im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,25,35,0) 60%,rgba(16,25,35,.55))}
+.adv .cr{position:absolute;left:24px;bottom:20px;z-index:2;font:500 12px var(--bs);color:rgba(255,255,255,.78);letter-spacing:.02em}
+.adv .mn{position:absolute;inset:0;display:grid;place-items:center;background:
+  repeating-linear-gradient(90deg,rgba(232,229,223,.05) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(232,229,223,.05) 0 1px,transparent 1px 64px),#16212c}
+.adv .mn span{font:400 clamp(120px,14vw,200px)/1 var(--hs);color:rgba(232,229,223,.85);border:1px solid rgba(232,229,223,.25);padding:40px 56px}
+/* faixa de informações */
+.adv .fx{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--ln)}
+.adv .fx div{padding:34px 32px 34px 0}
+.adv .fx div+div{padding-left:32px;border-left:1px solid var(--ln)}
+.adv .fx small{display:block;font:600 12px/1 var(--bs);letter-spacing:.14em;text-transform:uppercase;color:var(--sv);margin-bottom:12px}
+.adv .fx span{font:400 21px/1.35 var(--hs)}
+.adv .fx a{text-decoration:none}
+/* seções */
+.adv section{padding:128px 0}
+.adv .cb{display:grid;grid-template-columns:4fr 8fr;gap:48px;margin-bottom:64px}
+.adv .cb h2{font-size:clamp(36px,3.8vw,54px);line-height:1.08;max-width:18ch}
+.adv .cb h2 em{font-style:italic;color:var(--mc)}
+.adv .es .gr{display:grid;grid-template-columns:4fr 8fr;gap:48px}
+.adv .es .gr .cl{display:grid;grid-template-columns:1fr 1fr;gap:40px;color:var(--sv)}
+.adv .es blockquote{grid-column:1/-1;font:400 clamp(28px,2.6vw,38px)/1.25 var(--hs);color:var(--tn);max-width:30ch;margin-bottom:16px}
+.adv .gl{display:grid;grid-template-columns:5fr 3fr 4fr;gap:16px;margin-top:72px;height:min(42vw,460px)}
+.adv .gl figure{position:relative;overflow:hidden;background:var(--pedra);margin:0}
+.adv .gl figure:nth-child(2){margin-top:72px}
+.adv .gl img{width:100%;height:100%;object-fit:cover;filter:saturate(.82)}
+.adv .at{background:var(--pedra)}
+.adv .ar{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--ln)}
+.adv .ar article{padding:44px 48px 48px 0;border-bottom:1px solid var(--ln);display:grid;grid-template-columns:1fr;gap:12px}
+.adv .ar article:nth-child(odd){border-right:1px solid var(--ln)}
+.adv .ar article:nth-child(even){padding-left:48px;padding-right:0}
+.adv .ar h3{font-size:30px;line-height:1.15}
+.adv .ar p{color:var(--sv);max-width:44ch}
+.adv .ps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.adv .ps div{border-top:1px solid var(--tn);padding-top:28px}
+.adv .ps b{display:block;font:400 15px var(--hs);font-style:italic;color:var(--mc);margin-bottom:20px}
+.adv .ps h3{font-size:26px;line-height:1.2;margin-bottom:10px}
+.adv .ps p{color:var(--sv)}
+.adv .ct{background:var(--noite);color:var(--sb)}
+.adv .ct .gr{display:grid;grid-template-columns:5fr 7fr;gap:72px}
+.adv .ct h2{font-size:clamp(40px,4.4vw,64px);line-height:1.05;margin:20px 0 32px;color:#f4f1ec}
+.adv .ct .rot{color:#d9a493}
+.adv .ct address{font-style:normal;color:var(--sbs);margin-bottom:28px;font-size:17px}
+.adv .ct .bt.ch{margin-bottom:12px}
+.adv .ct .lks{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px}
+.adv .ct .lks a{color:var(--sb);font:500 14px var(--bs);text-decoration:none;border-bottom:1px solid var(--lnn);padding-bottom:3px}
+.adv .hrs{list-style:none;margin-top:40px;font-size:15px;color:var(--sbs)}
+.adv .hrs li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--lnn)}
+.adv .hrs li.hj{color:#f4f1ec}
+.adv .mp{min-height:460px;background:#1b2631;position:relative}
+.adv .mp iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.55) contrast(1.05)}
+.adv .rd{background:#0b1219;color:var(--sbs);padding:40px 0 112px;font-size:13.5px}
+.adv .rd .w{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.adv .rd .wm b{color:var(--sb)}
+.adv .rd .wm i{color:var(--sbs);border-color:var(--lnn)}
+.adv .zap{bottom:88px}
+.adv .atlas{background:#0b1219;border-top:1px solid var(--lnn)}
+@media (max-width:960px){
+  .adv .w{padding:0 22px}
+  .adv .tp nav{display:none}
+  .adv .tp .w{min-height:72px}
+  .adv .tp .bt{min-height:42px;padding:0 16px;font-size:14px}
+  .adv .wm b{font-size:15px;letter-spacing:.08em;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+  .adv .wm i{font-size:8.5px;letter-spacing:.22em}
+  .adv .tp .bt .lg{display:none}
+  .adv .hr{grid-template-columns:1fr;min-height:0}
+  .adv .hr .im{order:-1;height:46vh;max-height:420px}
+  .adv .hr .tx{padding:48px 22px 56px}
+  .adv .fx{grid-template-columns:1fr}
+  .adv .fx div,.adv .fx div+div{padding:24px 0;border-left:0;border-top:1px solid var(--ln)}
+  .adv .fx div:first-child{border-top:0}
+  .adv section{padding:88px 0}
+  .adv .cb,.adv .es .gr,.adv .es .gr .cl,.adv .ct .gr{grid-template-columns:1fr;gap:24px}
+  .adv .cb{margin-bottom:40px}
+  .adv .gl{grid-template-columns:1fr 1fr;height:auto;margin-top:48px}
+  .adv .gl figure{aspect-ratio:3/4}
+  .adv .gl figure:nth-child(2){margin-top:40px}
+  .adv .gl figure:nth-child(3){display:none}
+  .adv .ar{grid-template-columns:1fr}
+  .adv .ar article,.adv .ar article:nth-child(even){padding:32px 0;border-right:0}
+  .adv .ps{grid-template-columns:1fr;gap:32px}
+  .adv .mp{min-height:320px}
+  .adv .av a{width:100%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -251,7 +377,94 @@ footer.rodape{background:var(--escuro);color:rgba(239,231,220,.55);font-size:13p
   const capitalizar = (s) => String(s).toLowerCase().replace(/(^|[\s(&-])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\s+-\s*$|^\s*-\s*|-$/g, "").trim();
   const estrelas = (n) => "★★★★★".slice(0, Math.round(n || 0)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n || 0));
 
+  // ---------------- Advocacia: modelo próprio ----------------
+  const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  function partirNome(n) {
+    let nome = String(n).replace(/^\s*(escrit[óo]rio( de advocacia)?|advocacia)\s*[-–|:]\s*/i, "").replace(/\s*[-–|]\s*$/, "").trim();
+    const suf = nome.match(/\s*[,&-]?\s*((sociedade (individual )?de )?advogad[oa]s?( associad[oa]s)?|advocacia( e consultoria( jur[ií]dica)?)?|& associad[oa]s|associad[oa]s)\s*$/i);
+    let base = suf ? nome.slice(0, suf.index).replace(/[,&-]\s*$/, "").trim() : nome;
+    if (!base) base = nome;
+    if (base === base.toUpperCase() || base === base.toLowerCase()) base = capitalizar(base);
+    return { base, suf: suf ? suf[1].trim() : "Advocacia", inteiro: suf ? `${base} ${capitalizar(suf[1].trim())}` : base };
+  }
+  function instagram(site) {
+    const m = String(site || "").match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+    return m && !/^(p|reel|explore)$/i.test(m[1]) ? m[1] : "";
+  }
+  function desenharAdv(d, x) {
+    document.body.className = "adv";
+    const N = partirNome(d.nome), f = x.fotos || [], ho = x.horario || [];
+    document.title = `${N.inteiro} · ${d.cidade || "Advocacia"}`;
+    const link = zap(d.telefone, "Olá! Vim pelo site e gostaria de falar com o escritório.");
+    const agZap = zap(d.whatsapp_agencia, `Oi! Vi a prévia do site da ${N.inteiro} e quero saber mais.`);
+    const quem = d.assinatura ? d.assinatura.replace(/^(o|a)\s+/i, "") : "";
+    const agencia = d.agencia && !/^minha agência$/i.test(d.agencia) ? d.agencia : "";
+    const ig = instagram(x.site || d.site);
+    const hoje = DIAS[new Date().getDay()];
+    const hHoje = (ho.find((h) => h.toLowerCase().startsWith(hoje)) || "").split(": ").slice(1).join(": ");
+    const ini = iniciais(N.base);
+    const img = (i, cls) => f[i] ? `<img src="${esc(f[i].url)}" alt="${esc(N.inteiro)}" loading="${i ? "lazy" : "eager"}" referrerpolicy="no-referrer">` : "";
+    const local = `${esc(d.cidade || "")}${d.uf ? " / " + esc(d.uf) : ""}`;
+    const wm = (tag = "a") => `<${tag} class="wm" ${tag === "a" ? 'href="#inicio"' : ""}><b>${esc(N.base)}</b><i>${esc(N.suf)}</i></${tag}>`;
+    const mapa = `https://www.google.com/maps?q=${encodeURIComponent(`${d.nome} ${d.endereco || ""}`)}&output=embed`;
+    const areas = [["Direito de Família e Sucessões", "Divórcio, guarda, alimentos, inventário e planejamento sucessório, conduzidos com discrição."],
+      ["Direito do Trabalho", "Orientação em rescisões, acordos e reclamações trabalhistas, com cada prazo explicado."],
+      ["Direito Civil e Contratos", "Elaboração e revisão de contratos, cobranças e responsabilidade civil."],
+      ["Direito Previdenciário", "Aposentadorias, benefícios e revisões junto ao INSS, do requerimento ao acompanhamento."]];
+    raiz.innerHTML = `
+      <div class="av"><div class="w"><div><p>${(CHOQUE[d.situacao] || CHOQUE.ok)({ ...d, nome: N.inteiro })}</p>
+        <small>Abaixo, uma prévia de como poderia ser o site${agencia ? `, preparada pela ${esc(agencia)}` : ""}. Nome, endereço, telefone, horário e fotos vêm do perfil público no Google. Os textos sobre o escritório e as áreas de atuação são exemplos e seriam escritos junto com vocês.</small></div>
+        <a href="#inicio">Ver a prévia</a></div></div>
+      <header class="tp" id="inicio"><div class="w">${wm()}
+        <nav><a href="#escritorio">O escritório</a><a href="#atuacao">Atuação</a><a href="#contato">Contato</a></nav>
+        ${link ? `<a class="bt" href="${esc(link)}" target="_blank" rel="noopener">Fale<span class="lg">&nbsp;com o escritório</span></a>` : `<a class="bt" href="#contato">Contato</a>`}</div></header>
+      <div class="hr">
+        <div class="tx"><span class="rot">Advocacia${local ? " · " + local : ""}</span>
+          <h1>Orientação jurídica com <em>clareza</em> e proximidade.</h1>
+          <p>${esc(N.inteiro)} atende em ${esc(d.cidade || "sua cidade")} nas áreas de família, trabalho, contratos e previdência.</p>
+          <div class="ac">${link ? `<a class="bt ch" href="${esc(link)}" target="_blank" rel="noopener">${ICONE} Fale com o escritório</a>` : ""}<a class="lk" href="#atuacao">Áreas de atuação</a></div></div>
+        <div class="im">${f[0] ? img(0) + `<span class="cr">${esc(d.endereco ? d.endereco.split(",")[0] : N.inteiro)}</span>` : `<div class="mn"><span>${esc(ini)}</span></div>`}</div>
+      </div>
+      <div class="w"><div class="fx">
+        <div><small>Endereço</small><span>${esc(d.endereco || local || "—")}</span></div>
+        <div><small>${hHoje ? "Hoje" : "Atendimento"}</small><span>${esc(hHoje || "Com hora marcada")}</span></div>
+        <div><small>Telefone</small><span>${d.telefone ? `<a href="tel:${esc(String(d.telefone).replace(/\D/g, ""))}">${esc(d.telefone)}</a>` : "—"}</span></div>
+      </div></div>
+      <section class="es" id="escritorio"><div class="w">
+        <div class="gr"><span class="rot">O escritório</span>
+          <div class="cl"><blockquote>Cada caso começa por ouvir com atenção e explicar com clareza.</blockquote>
+            <p>Este espaço apresenta a história do escritório: quem são os advogados, a formação e a forma de trabalhar. O texto final é escrito junto com vocês.</p>
+            <p>A ideia é que quem chega pelo Google entenda, em poucos segundos, quem é o escritório, onde fica e como falar com a equipe.</p></div></div>
+        ${f.length > 1 ? `<div class="gl">${[1, 2, 3].filter((i) => f[i]).map((i) => `<figure>${img(i)}</figure>`).join("")}</div>` : ""}
+      </div></section>
+      <section class="at" id="atuacao"><div class="w">
+        <div class="cb"><span class="rot">Atuação</span><h2>Áreas em que o escritório <em>atua</em></h2></div>
+        <div class="ar">${areas.map(([h, p]) => `<article><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("")}</div>
+      </div></section>
+      <section><div class="w">
+        <div class="cb"><span class="rot">Atendimento</span><h2>Como funciona o primeiro contato</h2></div>
+        <div class="ps">
+          <div><b>Primeiro</b><h3>Você entra em contato</h3><p>Pelo WhatsApp, telefone ou pessoalmente, e conta brevemente a situação.</p></div>
+          <div><b>Depois</b><h3>O escritório retorna</h3><p>A equipe entende o caso e combina uma reunião, presencial ou por vídeo.</p></div>
+          <div><b>Na reunião</b><h3>Tudo fica claro</h3><p>Caminhos possíveis, documentos necessários e próximos passos explicados com calma.</p></div>
+        </div></div></section>
+      <section class="ct" id="contato"><div class="w gr">
+        <div><span class="rot">Contato</span><h2>Fale com o escritório</h2>
+          <address>${esc(d.endereco || local)}${d.telefone ? `<br>${esc(d.telefone)}` : ""}</address>
+          ${link ? `<a class="bt ch" href="${esc(link)}" target="_blank" rel="noopener">${ICONE} Conversar pelo WhatsApp</a>` : ""}
+          <div class="lks">${d.maps_url || x.maps ? `<a href="${esc(x.maps || d.maps_url)}" target="_blank" rel="noopener">Ver no Google Maps</a>` : ""}${ig ? `<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">Instagram @${esc(ig)}</a>` : ""}</div>
+          ${ho.length ? `<ul class="hrs">${ho.map((h) => { const [dia, ...r] = h.split(": "); return `<li class="${dia.toLowerCase() === hoje ? "hj" : ""}"><span>${esc(dia[0].toUpperCase() + dia.slice(1))}</span><span>${esc(r.join(": "))}</span></li>`; }).join("")}</ul>` : ""}
+        </div>
+        <div class="mp"><iframe src="${esc(mapa)}" loading="lazy" title="Mapa de ${esc(N.inteiro)}" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      </div></section>
+      <footer class="rd"><div class="w">${wm("div")}<span>Inscrição na OAB${d.uf ? "/" + esc(d.uf) : ""}: incluída na versão final · ${new Date().getFullYear()}</span></div></footer>
+      ${link ? `<a class="zap" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${ICONE}</a>` : ""}
+      <aside class="atlas"><span class="atlas-txt">Prévia preparada${agencia ? ` pela <b>${esc(agencia)}</b>` : ""} para ${esc(N.inteiro)}.</span>
+        ${agZap ? `<a href="${esc(agZap)}" target="_blank" rel="noopener">Quero este site${quem ? `, falar com ${esc(quem)}` : ""}</a>` : `<span>Gostou? Responda a mensagem que você recebeu.</span>`}</aside>`;
+  }
+
   function desenhar(d, x) {
+    if (temaDe(d) === "advocacia") return desenharAdv(d, x);
     const T = TEMAS[temaDe(d)];
     if (T.corpo) document.body.classList.add(T.corpo);
     const nome = d.nome === d.nome.toUpperCase() ? capitalizar(d.nome) : d.nome.replace(/\s*-\s*$/, "");

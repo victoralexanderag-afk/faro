@@ -55,7 +55,7 @@
   // O que vai pra página de prévia: só dado público que veio do Google
   function dadosPrevia(l) {
     return { nome: l.nome, categoria: l.categoria || "", nicho: l.nicho || "", cidade: l.cidade || "", uf: l.uf || "", endereco: l.endereco || "",
-      telefone: l.telefone || "", nota: l.nota_google ?? null, avaliacoes: l.avaliacoes || 0, maps_url: l.maps_url || "", situacao: l.situacao };
+      telefone: l.telefone || "", nota: l.nota_google ?? null, avaliacoes: l.avaliacoes || 0, maps_url: l.maps_url || "", site: l.site || "", situacao: l.situacao };
   }
   window.dadosPrevia = dadosPrevia;
 
